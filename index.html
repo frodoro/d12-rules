@@ -1,0 +1,4627 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D12 Player Rules / Правила игрока</title>
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --surface: #ffffff;
+    --surface-alt: #f0ebe1;
+    --ink: #221f1c;
+    --ink-muted: #5f5850;
+    --border: #ddd5c7;
+    --accent: #8b2e24;
+    --accent-soft: #f5e6e3;
+    --opt-bg: #eef4f7;
+    --opt-border: #6c96ad;
+    --code-bg: #efeae0;
+    --sidebar-w: 270px;
+    --header-h: 58px;
+  }
+  [data-theme="dark"] {
+    --bg: #181614;
+    --surface: #211e1b;
+    --surface-alt: #2a2622;
+    --ink: #ebe6de;
+    --ink-muted: #a69e94;
+    --border: #3a342e;
+    --accent: #d96b5b;
+    --accent-soft: #3a2320;
+    --opt-bg: #1c2830;
+    --opt-border: #5588a3;
+    --code-bg: #2e2924;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 18px); }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  /* Header */
+  header.topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+    z-index: 30;
+  }
+  .menu-btn {
+    display: none;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .search-wrap {
+    flex: 1;
+    max-width: 380px;
+    margin-left: auto;
+    position: relative;
+  }
+  #search {
+    width: 100%;
+    padding: 7px 32px 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+  }
+  #search:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .search-clear {
+    position: absolute;
+    right: 8px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--ink-muted);
+    cursor: pointer; font-size: 15px; display: none;
+  }
+  .lang-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .lang-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 6px 12px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .lang-toggle button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .theme-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Layout */
+  .layout {
+    display: flex;
+    padding-top: var(--header-h);
+    min-height: 100vh;
+  }
+  nav.sidebar {
+    position: fixed;
+    top: var(--header-h);
+    bottom: 0;
+    left: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 14px 40px;
+    z-index: 20;
+  }
+  .toc-chapter { margin-bottom: 12px; }
+  .toc-chapter > a {
+    display: block;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 14.5px;
+  }
+  .toc-chapter > a:hover { background: var(--surface-alt); color: var(--accent); }
+  .toc-subs {
+    list-style: none;
+    margin: 2px 0 0 8px;
+    padding: 0 0 0 8px;
+    border-left: 1px solid var(--border);
+  }
+  .toc-subs a {
+    display: block;
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+  .toc-subs a:hover { color: var(--accent); background: var(--surface-alt); }
+
+  main.content {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 28px 36px 80px;
+    max-width: calc(var(--sidebar-w) + 940px);
+  }
+
+  /* Language visibility */
+  html[data-lang="en"] [data-lang-pane="ru"] { display: none !important; }
+  html[data-lang="ru"] [data-lang-pane="en"] { display: none !important; }
+
+  /* Chapters & Typography */
+  article.chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-size: 28px;
+    color: var(--accent);
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 8px;
+  }
+  h2 {
+    margin: 24px 0 10px;
+    font-size: 20px;
+    color: var(--ink);
+  }
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 16.5px;
+    color: var(--accent);
+  }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  li > ul, li > ol { margin-top: 5px; margin-bottom: 4px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+  a { color: var(--accent); }
+  code {
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  /* Optional rules callout styling */
+  .optional-item, .optional-note {
+    background: var(--opt-bg);
+    border-left: 3px solid var(--opt-border);
+    padding: 6px 10px;
+    border-radius: 0 6px 6px 0;
+    list-style-position: inside;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--surface-alt);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: rgba(127, 127, 127, 0.04); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Search highlights */
+  .search-status {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--ink-muted);
+    display: none;
+  }
+  .search-hidden { display: none !important; }
+
+  /* Mobile */
+  @media (max-width: 860px) {
+    .menu-btn { display: inline-block; }
+    nav.sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: 4px 0 18px rgba(0,0,0,0.18);
+    }
+    nav.sidebar.open { transform: translateX(0); }
+    main.content { margin-left: 0; padding: 18px 14px 60px; }
+    article.chapter { padding: 18px 16px; }
+    .brand { font-size: 15px; }
+  }
+
+  /* Print */
+  @media print {
+    header.topbar, nav.sidebar, .search-status { display: none !important; }
+    .layout { padding-top: 0; }
+    main.content { margin-left: 0; padding: 0; max-width: 100%; }
+    article.chapter { border: none; box-shadow: none; page-break-after: always; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <span class="brand" data-lang-pane="en">D12 Player Rules</span>
+  <span class="brand" data-lang-pane="ru">D12 — Правила игрока</span>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search rules / Поиск по правилам..." autocomplete="off">
+    <button class="search-clear" id="searchClear" aria-label="Clear">×</button>
+  </div>
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button id="btnEn" class="active" type="button">EN</button>
+    <button id="btnRu" type="button">RU</button>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button" title="Toggle theme">◐</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div data-lang-pane="en">
+<div class="toc-chapter">
+<a href="#en-core">Core Rules</a>
+<ul class="toc-subs">
+<li><a href="#en-core-1">1. Core Roll (B1 Blackjack / Negative Margin)</a></li>
+<li><a href="#en-core-2">2. Advantage &amp; Disadvantage</a></li>
+<li><a href="#en-core-3">3. Character Creation</a></li>
+<li><a href="#en-core-4">4. HP, Wounds, and Grit</a></li>
+<li><a href="#en-core-5">5. Rest</a></li>
+<li><a href="#en-core-6">6. Fatigue</a></li>
+<li><a href="#en-core-7">7. Poison &amp; Disease</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#en-combat">Combat</a>
+<ul class="toc-subs">
+<li><a href="#en-combat-1">1. The Exchange</a></li>
+<li><a href="#en-combat-2">2. Targets Who Don&#x27;t Defend</a></li>
+<li><a href="#en-combat-3">3. Evade, Minor Actions &amp; Pick-up</a></li>
+<li><a href="#en-combat-4">4. Movement &amp; Distance Bands</a></li>
+<li><a href="#en-combat-5">5. Reach</a></li>
+<li><a href="#en-combat-6">6. Armour, Shields &amp; Damage Types</a></li>
+<li><a href="#en-combat-7">7. Ranged Combat</a></li>
+<li><a href="#en-combat-8">8. Tricks, Conditions &amp; Teamwork</a></li>
+<li><a href="#en-combat-9">9. Ambush, Sneaking &amp; Non-Lethal</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#en-injuries">Injuries</a>
+<ul class="toc-subs">
+<li><a href="#en-injuries-1">1. When an Injury Happens</a></li>
+<li><a href="#en-injuries-2">2. Momentary Effects</a></li>
+<li><a href="#en-injuries-3">3. Unconscious</a></li>
+<li><a href="#en-injuries-4">4. Bleeding</a></li>
+<li><a href="#en-injuries-5">5. Healing &amp; Inventory Slots</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#en-equipment">Equipment &amp; Inventory</a>
+<ul class="toc-subs">
+<li><a href="#en-equipment-1">1. Melee Weapons &amp; Shields</a></li>
+<li><a href="#en-equipment-2">2. Ranged Weapons</a></li>
+<li><a href="#en-equipment-3">3. Weapon Training</a></li>
+<li><a href="#en-equipment-4">4. Armour</a></li>
+<li><a href="#en-equipment-5">5. Inventory &amp; Stacks (10-Slot System)</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#en-careers">Careers &amp; Advancement</a>
+<ul class="toc-subs">
+<li><a href="#en-careers-1">1. Career Packages (Tiers 3–6, Budget 5)</a></li>
+<li><a href="#en-careers-2">2. Advancement</a></li>
+<li><a href="#en-careers-3">3. The 36 Careers (d66)</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#en-traits">Traits</a>
+<ul class="toc-subs">
+<li><a href="#en-traits-1">Principle</a></li>
+<li><a href="#en-traits-2">Random Trait Table (d6 / d8)</a></li>
+<li><a href="#en-traits-3">Active Traits (41)</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#en-companions">Companions &amp; Animals</a>
+<ul class="toc-subs">
+<li><a href="#en-companions-1">1. Core Model</a></li>
+<li><a href="#en-companions-2">2. Small Animals in Combat</a></li>
+<li><a href="#en-companions-3">3. Commands &amp; Training (Animal Handling)</a></li>
+<li><a href="#en-companions-4">4. Companion Advancement</a></li>
+<li><a href="#en-companions-5">5. Common Companions &amp; Animals Reference Table</a></li>
+<li><a href="#en-companions-6">6. Companion-Friendly Traits</a></li>
+</ul>
+</div>
+    </div>
+    <div data-lang-pane="ru">
+<div class="toc-chapter">
+<a href="#ru-core">Базовые правила</a>
+<ul class="toc-subs">
+<li><a href="#ru-core-1">1. Основной бросок (d12 с перебором)</a></li>
+<li><a href="#ru-core-2">2. Преимущество и Помеха (Advantage &amp; Disadvantage)</a></li>
+<li><a href="#ru-core-3">3. Создание персонажа</a></li>
+<li><a href="#ru-core-4">4. ОЗ, Раны и Стойкость (HP, Wounds &amp; Grit)</a></li>
+<li><a href="#ru-core-5">5. Отдых (Rest)</a></li>
+<li><a href="#ru-core-6">6. Усталость (Fatigue)</a></li>
+<li><a href="#ru-core-7">7. Яды и болезни (Poison &amp; Disease)</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#ru-combat">Бой</a>
+<ul class="toc-subs">
+<li><a href="#ru-combat-1">1. Обмен (The Exchange)</a></li>
+<li><a href="#ru-combat-2">2. Цели, которые не защищаются</a></li>
+<li><a href="#ru-combat-3">3. Уклонение, мелкие действия и подбор оружия</a></li>
+<li><a href="#ru-combat-4">4. Движение и зоны расстояния</a></li>
+<li><a href="#ru-combat-5">5. Дистанция оружия (Reach)</a></li>
+<li><a href="#ru-combat-6">6. Броня, щиты и типы урона</a></li>
+<li><a href="#ru-combat-7">7. Дальний бой (Ranged Combat)</a></li>
+<li><a href="#ru-combat-8">8. Приёмы, состояния и командная работа (Tricks &amp; Teamwork)</a></li>
+<li><a href="#ru-combat-9">9. Засада, скрытность и несмертельный бой</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#ru-injuries">Травмы</a>
+<ul class="toc-subs">
+<li><a href="#ru-injuries-1">1. Когда происходит Травма</a></li>
+<li><a href="#ru-injuries-2">2. Мгновенные эффекты</a></li>
+<li><a href="#ru-injuries-3">3. Без сознания (Unconscious)</a></li>
+<li><a href="#ru-injuries-4">4. Кровотечение (Bleeding)</a></li>
+<li><a href="#ru-injuries-5">5. Заживление и слоты инвентаря</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#ru-equipment">Снаряжение и инвентарь</a>
+<ul class="toc-subs">
+<li><a href="#ru-equipment-1">1. Оружие ближнего боя и щиты</a></li>
+<li><a href="#ru-equipment-2">2. Дальнобойное оружие</a></li>
+<li><a href="#ru-equipment-3">3. Выучка (Weapon Training)</a></li>
+<li><a href="#ru-equipment-4">4. Броня (Armour)</a></li>
+<li><a href="#ru-equipment-5">5. Инвентарь и стопки (10 слотов)</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#ru-careers">Карьеры и развитие</a>
+<ul class="toc-subs">
+<li><a href="#ru-careers-1">1. Пакеты Карьер (уровни 3–6, бюджет 5)</a></li>
+<li><a href="#ru-careers-2">2. Развитие (Advancement)</a></li>
+<li><a href="#ru-careers-3">3. 36 Карьер (d66)</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#ru-traits">Черты</a>
+<ul class="toc-subs">
+<li><a href="#ru-traits-1">Принцип</a></li>
+<li><a href="#ru-traits-2">Таблица случайных Черт (d6 / d8)</a></li>
+<li><a href="#ru-traits-3">Активные Черты (41)</a></li>
+</ul>
+</div>
+<div class="toc-chapter">
+<a href="#ru-companions">Спутники и животные</a>
+<ul class="toc-subs">
+<li><a href="#ru-companions-1">1. Общая модель</a></li>
+<li><a href="#ru-companions-2">2. Малые животные в бою</a></li>
+<li><a href="#ru-companions-3">3. Команды и дрессировка (Обращение с животными)</a></li>
+<li><a href="#ru-companions-4">4. Развитие спутников</a></li>
+<li><a href="#ru-companions-5">5. Справочная таблица спутников и животных</a></li>
+<li><a href="#ru-companions-6">6. Черты для спутников</a></li>
+</ul>
+</div>
+    </div>
+  </nav>
+
+  <main class="content">
+    <div class="search-status" id="searchStatus"></div>
+    <div data-lang-pane="en" id="paneEn">
+<article class="chapter" data-chapter="core">
+<h1 id="en-core" data-anchor="core">Core Rules</h1>
+<h2 id="en-core-1" data-anchor="core-1">1. Core Roll (B1 Blackjack / Negative Margin)</h2>
+<p>Roll <strong>1d12</strong> against your value (<code>Melee</code>, <code>Ranged</code>, <code>STR</code>, <code>DEX</code>, or <code>WIL</code>):</p>
+<ul>
+<li><strong>At or under your value = Success:</strong> your result is <strong>+face</strong> (positive).
+</li>
+<li><strong>Over your value = Failure:</strong> your result is <strong>−(face − value)</strong> (negative overshoot). There is no <code>0</code>.
+<ul>
+<li><em>Example:</em> Value 6 rolls 5 → <code>+5</code>. Value 6 rolls 9 → <code>−3</code>.
+</li></ul>
+</li></ul>
+<h3>Unopposed Checks</h3>
+<ul>
+<li><strong>Success:</strong> roll at or under your value.
+</li></ul>
+<h3>Opposed Rolls</h3>
+<ul>
+<li>Compare the two signed results; the <strong>higher result wins</strong>.
+</li>
+<li><strong>Damage</strong> (when attacking) = winner's result minus loser's result.
+<ul>
+<li><em>Example:</em> Value 6 rolls 5 (<code>+5</code>) vs Value 6 rolls 7 (<code>−1</code>) → <code>+5 − (−1) = 6</code> damage.
+</li></ul>
+</li></ul>
+<h3>Tie Rule</h3>
+<ul>
+<li>On an exact tie between two fighters, the side with the <strong>higher value used for the roll</strong> wins; damage = the difference of the values.
+</li>
+<li>If the values are also equal, <strong>nothing happens</strong>.
+</li>
+<li>Advantage / Help dice do not count for the value comparison.
+</li>
+<li>For tricks, compare the <strong>stat rolled</strong>.
+</li>
+<li><strong>Not for fixed targets</strong> (monster Defence, cover): a tie against a fixed target does nothing.
+</li>
+<li>A tie-win counts for fallback. A shield soaking a margin to 0 is <strong>not</strong> a tie.
+</li></ul>
+<hr>
+<h2 id="en-core-2" data-anchor="core-2">2. Advantage &amp; Disadvantage</h2>
+<ul>
+<li><strong>Advantage:</strong> roll +1 extra d12 and keep the <strong>best</strong> signed result.
+</li>
+<li><strong>Disadvantage:</strong> roll +1 extra d12 and keep the <strong>worst</strong> signed result.
+</li>
+<li>Advantage and Disadvantage cancel 1-for-1 and stack net up to <strong>±3</strong> (at most <strong>4 dice</strong>).
+</li>
+<li>Disadvantage is handed out sparingly; Advantage comes from circumstances, not Traits.
+</li></ul>
+<h3>Common Combat Sources of Advantage</h3>
+<ul>
+<li><strong>Reach:</strong> holding the Reach marker gives +1 die on opposed attacks or weapon-appropriate tricks (never on Pin, Restrain, or unopposed rolls).
+</li>
+<li><strong>Target's condition:</strong> Prone, Pinned, or Restrained give melee attackers +1 die (counts once, at the highest rung; not for shots).
+</li>
+<li><strong>Aim:</strong> spend a declaration aiming for +1 die on the next shot (lost if you move, take damage, or change target, unless you have <em>Steady Aim</em>).
+</li>
+<li><strong>Point-blank:</strong> shots at Near range (not Engaged) get +1 die.
+</li>
+<li><strong>Evade:</strong> Evading melee attacks, shots (when not attacked in melee), or monster attacks gets +1 die.
+</li>
+<li><strong>Big or larger monster:</strong> attacks, tricks, and aimed spells against Big, Huge, or Colossal creatures get +1 die (unless <code>swarm</code> or otherwise noted; not Break Free).
+</li>
+<li><strong>Circumstances:</strong> terrain, flanking, distraction, as the GM rules.
+</li></ul>
+<p><em>(Outnumbering does <strong>not</strong> grant Advantage; extra attackers already get extra chances to beat the defender's single roll.)</em></p>
+<hr>
+<h2 id="en-core-3" data-anchor="core-3">3. Character Creation</h2>
+<ol>
+<li><strong>Attributes:</strong> Roll <strong>2 + d4</strong> three times (each 3–6; total 9–18) and assign freely to <strong>STR</strong>, <strong>DEX</strong>, and <strong>WIL</strong>.
+</li>
+<li><strong>Career:</strong> Roll (d66) or choose a Career (see <a href="#careers">Careers &amp; Advancement</a>). It sets starting <code>Melee</code> and <code>Ranged</code> (3–6), grants free weapon training, and gives choice points from a budget of 5.
+</li>
+<li><strong>Low-roll bonus:</strong> If the rolled attribute total (before the Career) is <strong>12 or less</strong>, take <strong>1 extra random Trait</strong> from the Trait table (not from the Career).
+</li>
+<li><strong>HP:</strong> <code>Max HP = STR</code>.
+<ul>
+<li class="optional-item"><em>Optional world rule:</em> <code>Max HP = STR + 2</code> (applies to PCs and NPCs, not monsters).
+</li></ul>
+</li>
+<li><strong>Trappings:</strong> Take the Career's starting Trappings (see <a href="#equipment">Equipment &amp; Inventory</a>).
+</li></ol>
+<p>No character starts with more than one attribute at 7, and starting <code>Melee</code> and <code>Ranged</code> are capped at <strong>6</strong>.</p>
+<hr>
+<h2 id="en-core-4" data-anchor="core-4">4. HP, Wounds, and Grit</h2>
+<ul>
+<li><strong>HP</strong> is the buffer before Wounds. Damage reduces HP first; any damage past <code>0 HP</code> becomes <strong>Wounds</strong> (1 per point).
+</li>
+<li><strong>PCs &amp; Named NPCs</strong> have <strong>6 Wounds</strong> and <strong>die at the 7th Wound</strong> (<code>Grit 7</code>).
+</li></ul>
+<ul>
+<li><strong>Wound bands (PCs &amp; NPCs):</strong>
+<ul>
+<li><strong>1–3 Wounds:</strong> Minor
+</li>
+<li><strong>4–5 Wounds:</strong> Major
+</li>
+<li><strong>6 Wounds:</strong> Grim
+</li>
+<li><strong>7 Wounds:</strong> Dead
+</li></ul>
+</li>
+<li>Each attack that inflicts Wounds causes <strong>one Injury</strong> at the resulting Wound band (see <a href="#injuries">Injuries</a>).
+</li></ul>
+<hr>
+<h2 id="en-core-5" data-anchor="core-5">5. Rest</h2>
+<p>Wounds last through the day and clear overnight. Clearing Wounds does <strong>not</strong> heal Injuries.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Rest</th>
+<th>Conditions</th>
+<th>HP Restored</th>
+<th>Wounds Cleared</th>
+<th>Fatigue Cleared</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Short Rest</strong></td>
+<td>~1 hour with food, water, warmth, relative safety (once/day)</td>
+<td>Half Max HP (rounded up)</td>
+<td>1 <em>(optional harsher rule: 0)</em></td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Long Rest</strong></td>
+<td>Full night's safe sleep</td>
+<td>All</td>
+<td>All</td>
+<td>All <em>(1 if deprived)</em></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Deprivation:</strong> Going without food, water, or warmth that day means a Long Rest clears only <strong>1 Fatigue</strong> (instead of all), and no Short Rest is possible.
+</li></ul>
+<hr>
+<h2 id="en-core-6" data-anchor="core-6">6. Fatigue</h2>
+<ul>
+<li>Each <strong>Fatigue</strong> token occupies <strong>1 free inventory slot</strong> (hands included). Magic's burned dice use the same Fatigue tokens.
+</li>
+<li><strong>Full pack / Overflow:</strong> When all 10 slots are filled (by items, Injuries, or Fatigue), <strong>HP drops to 0</strong>, cannot rise above 0, and you <strong>cannot run</strong>.
+</li>
+<li>If you must take Fatigue (or an Injury slot) with no free slot left: <strong>drop an item</strong> (or one from a stack) <strong>or take 1 Wound</strong> (no Injury).
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Source</th>
+<th>Fatigue</th>
+</tr></thead><tbody>
+<tr>
+<td>Day without food</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Day without water (half-day in heat)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Night without sleep (no Long Rest)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Cold/wet night without shelter or fire</td>
+<td>STR check or 1</td>
+</tr>
+<tr>
+<td>Forced march / carrying a load all day</td>
+<td>STR check or 1</td>
+</tr>
+<tr>
+<td>Hard exertion (swimming in armour, long climb/sprint, dragging a body)</td>
+<td>STR check or 1</td>
+</tr>
+<tr>
+<td>Fear and strain without rest (siege, long vigil)</td>
+<td>WIL check or 1</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="en-core-7" data-anchor="core-7">7. Poison &amp; Disease</h2>
+<ul>
+<li><strong>Hardy (Trait):</strong> Two-tier exemption. Against ordinary poison/disease, no check. Against strong ones (where others automatically succumb), roll <code>STR</code>.
+</li>
+<li><strong>Poison:</strong> One line per poison: delivery (blade, food/drink, gas), check (usually <code>STR</code>), effect on failure (Fatigue, HP/Wounds over time—never an Injury—rattled, or Unconscious), and timing. <em>Herbalism</em> identifies and prepares antidotes; <em>Medical</em> treats the victim.
+</li>
+<li><strong>Disease:</strong> Daily clock. On exposure, <code>STR</code> check (none if strong and not Hardy). Each morning, roll <code>STR</code>: failure adds 1 Fatigue that no rest clears while sick. Ends after the required number of passes (e.g. fever: 3). Daily <em>Medical</em> care gives Advantage on the morning check. Kills via Fatigue overflow.
+</li>
+<li><strong>Infection:</strong> Triggered by near-death Injuries and open fractures. Roll <code>STR</code> each morning from the day after until healed or 3 passes; clean daily <em>Medical</em> care gives Advantage.
+</li></ul>
+</article>
+<article class="chapter" data-chapter="combat">
+<h1 id="en-combat" data-anchor="combat">Combat Rules</h1>
+<h2 id="en-combat-1" data-anchor="combat-1">1. The Exchange</h2>
+<p>An exchange is one simultaneous round. Everyone declares one action, rolls one d12, and all outcomes apply together.</p>
+<ol>
+<li><strong>Posture &amp; Announcement:</strong> The GM announces who each NPC engages (and monster d6 attacks) without revealing hidden intent (e.g. attack vs. sweep). Hidden enemies stay hidden.
+</li>
+<li><strong>Declare:</strong> Players declare openly: the <strong>stat</strong> they are rolling (<code>Melee</code>, <code>Ranged</code>, <code>STR</code>, <code>DEX</code>, <code>WIL</code>), the <strong>action/effect</strong>, and a <strong>target</strong> (if applicable). Conditions and Advantage lock at declaration.
+<ul>
+<li><em>Stat-first rule:</em> A fighter rolls <strong>exactly the stat he picks</strong> (a trick can be declared with <code>Melee</code> or its fitting attribute, rolling whichever was declared).
+</li></ul>
+</li>
+<li><strong>Roll:</strong> Everyone rolls 1d12 against their declared stat (see <a href="#core">Core Rules</a>).
+</li>
+<li><strong>Compare:</strong> Compare each fighter's single roll against every opponent aimed at them.
+<ul>
+<li><strong>Fallback:</strong> If a fighter attacked target B and didn't beat B, but <em>did</em> beat an attacker A who was aimed at him, he applies his action to A. If two beaten attackers tie by the same margin, the one with the higher value takes it (if still equal, GM picks).
+</li></ul>
+</li>
+<li><strong>Apply:</strong> Damage, conditions, and movement apply simultaneously. Damage taken in an exchange never cancels an action declared in that same exchange; only losing the comparison against your target (or an attacker) stops it.
+</li>
+<li><strong>Narrate:</strong> Describe the exchange once after everything has applied.
+</li></ol>
+<hr>
+<h2 id="en-combat-2" data-anchor="combat-2">2. Targets Who Don't Defend</h2>
+<p>One unified mechanism for melee and shots against a target who isn't defending against you (they make no roll):</p>
+<ul>
+<li><strong>Busy</strong> (shooting, aiming, reloading, casting, digging in pack, Menace/Blather, Open action): roll at or under <strong>value + 3</strong>; on a pass, deal <strong>your full roll to HP</strong> (armour applies).
+<ul>
+<li class="optional-item"><em>Optional world rule:</em> <strong>value + 4</strong> instead of +3.
+</li>
+<li><em>Exceptions:</em> A fighter firing a Sidearm with a Shield (or Off-hand pistol) is not busy against covered attackers. A fighter fighting <em>someone else</em> in melee is <strong>not</strong> busy—they still defend against everyone with their single roll.
+</li></ul>
+</li>
+<li><strong>Unaware</strong> (ambush): roll at or under <strong>value + 2</strong>; on a pass, deal <strong>your full roll straight to Wounds</strong> (armour applies). Applies to both melee and shots.
+</li>
+<li><strong>Helpless</strong> (unconscious, bound, restrained): <strong>no roll</strong>; deal your <strong>full Melee value straight to Wounds</strong> (or narrative kill). Melee Pierce ignores armour vs. helpless, prone, pinned, or restrained targets.
+<ul>
+<li><strong>Restrained</strong> counts as helpless for everyone <strong>except the holder</strong> (Hold vs. Break Free remains a contest).
+</li></ul>
+</li></ul>
+<hr>
+<h2 id="en-combat-3" data-anchor="combat-3">3. Evade, Minor Actions &amp; Pick-up</h2>
+<ul>
+<li><strong>Evade</strong> rolls <code>DEX</code> <strong>with Advantage</strong> (against melee attacks, monster attacks, or shots when nobody attacks you in melee that exchange). Deals no damage.
+</li>
+<li><strong>Shields do not soak for an Evader</strong> (take it on the shield, or get out of the way).
+</li>
+<li><strong>Minor action:</strong> An Evade may carry one minor physical action (draw/stow an at-hand item, pick up a dropped weapon, shift position). It happens <strong>only if you win every comparison</strong> against you (if unopposed, no roll is needed).
+</li>
+<li><strong>Picking up a dropped weapon:</strong>
+<ul>
+<li><strong>No enemy engaged with you:</strong> truly free (no declaration; you may still attack).
+</li>
+<li><strong>Any enemy engaged with you:</strong> costs an Evade with pick-up as its minor action.
+</li>
+<li><strong>Exception (Hook):</strong> A shield torn away by an Axe's Hook is never free—recovering it always takes two declarations (a Move, then a Pick-up).
+</li></ul>
+</li>
+<li><strong>Open action:</strong> Declaring an open/non-combat action rolls nothing and leaves you <strong>busy</strong> (<code>value + 3</code> to HP); declare Evade if you want to defend.
+</li></ul>
+<hr>
+<h2 id="en-combat-4" data-anchor="combat-4">4. Movement &amp; Distance Bands</h2>
+<p><strong>Distance bands:</strong> <code>Engaged</code> → <code>Near</code> (a few steps) → <code>Far</code> (across a yard/hall) → <code>Distant</code> (a long shot).</p>
+<ul>
+<li><strong>Free:</strong> Repositioning inside an engagement, or switching to another enemy you can already reach (starts a new pairing: Reach resets, holds drop).
+</li>
+<li><strong>Costs your declaration:</strong> Changing distance bands, leaving an engagement, or crossing meaningful ground—<strong>unless uncontested</strong>.
+</li>
+<li><strong>Uncontested movement:</strong> If no enemy announced engagement with you (or targeted you with a shot), you may cross <strong>1 step</strong> (2 steps with <em>Fleet-footed</em>) and still act normally.
+</li></ul>
+<hr>
+<h2 id="en-combat-5" data-anchor="combat-5">5. Reach</h2>
+<p>Weapons have Reach: <code>Close</code> (dagger/knife, knuckle-dusters), <code>Medium</code> (sword, axe, mace, rapier, one-handed spear/quarterstaff), or <code>Long</code> (two-handed spear/quarterstaff, greatsword, poleaxe). Unarmed has <strong>no Reach</strong> (any armed opponent holds the marker against them).</p>
+<ul>
+<li><strong>The Reach marker:</strong> Between two fighters with different Reach labels, the longer weapon starts with the marker (same Reach = no marker).
+</li>
+<li><strong>Benefit:</strong> +1 die (within the +3 cap) on opposed attacks and weapon-appropriate tricks (never Pin, Restrain, or unopposed rolls).
+</li>
+<li><strong>Moving the marker:</strong> Only via a <strong>Distance</strong> trick (<code>Close in</code> / <code>Keep away</code>), costing your declaration. Winning moves the marker to you; ordinary attacks never move it.
+</li>
+<li><strong>Rapier (<code>Long blade</code>):</strong> Holds the marker against Close and Medium weapons, not against Long ones.
+</li>
+<li><strong>Sword (<code>Half-sword</code>, trained):</strong> At Close distance, fights as a Close weapon (negates a Close weapon's marker).
+</li>
+<li><strong>Outnumbered:</strong> A defender's Reach applies only if it holds against <em>every</em> attacker aimed at them; each attacker's own Reach applies to their own roll.
+</li></ul>
+<hr>
+<h2 id="en-combat-6" data-anchor="combat-6">6. Armour, Shields &amp; Damage Types</h2>
+<h3>Shields (Soak)</h3>
+<ul>
+<li>Subtract <strong>SV</strong> (<strong>Buckler 1</strong>, <strong>Shield 2</strong>) from the winning margin of every covered attacker <strong>before armour</strong>.
+</li>
+<li>Damage types (Crush, Pierce gap, Firearm) do <strong>not</strong> bypass shield soak.
+</li>
+<li>Works automatically on any declaration <strong>except Evade</strong>; requires an active bearer (not pinned, restrained, helpless, or unaware).
+</li>
+<li><strong>Coverage:</strong> Buckler covers 1 melee attacker (nothing vs. shots). Shield covers front melee attackers and covered shots (soaks 2 from shots, stacking with terrain cover). Neither works against monster automatic attacks.
+</li>
+<li><strong>Against tricks:</strong> A trick against a shield bearer must win by <strong>more than SV</strong> (Distance tricks ignore shields).
+</li>
+<li><strong>Trained Shields property:</strong> When your shield soaks an attacker's <em>whole</em> margin (margin ≤ SV), and you are <strong>neither busy nor rattled</strong>:
+<ul>
+<li><strong>Buckler:</strong> disarms the attacker.
+</li>
+<li><strong>Shield:</strong> you take the Reach marker (not against monsters). Also grants <em>Stun</em> on a shield bash (Prone trick).
+</li></ul>
+</li>
+<li><strong>Off-hand dagger (Blades training):</strong> A dagger/knife held in the off hand (no shield, no two-handed weapon, not the declared weapon) soaks <strong>1</strong> against your named melee target (nothing vs. shots; no Buckler trained disarm).
+</li></ul>
+<h3>Armour (DR + Location Adjustment)</h3>
+<ol>
+<li><strong>To HP:</strong> Reduce damage (after shield soak) by <strong>Body AV</strong> (minimum 0), then subtract from HP.
+</li>
+<li><strong>Into Wounds:</strong> Only if damage reaches <strong>Wounds</strong>, roll Hit Location (<strong>1d12</strong>: <code>1–3</code> Legs, <code>4–6</code> Arms, <code>7–10</code> Body, <code>11–12</code> Head).
+<ul>
+<li>If that location's AV is <strong>lower</strong> than Body AV, <strong>add</strong> the difference to Wounds.
+</li>
+<li>If that location's AV is <strong>higher</strong> than Body AV, <strong>subtract</strong> the difference (minimum <strong>1 Wound</strong>).
+</li>
+<li>Roll the Injury at that location.
+</li></ul>
+</li></ol>
+<h3>Damage Types (apply at both HP and Wound steps)</h3>
+<ul>
+<li><strong>Slash:</strong> <code>+1</code> damage against <strong>AV 0</strong>.
+</li>
+<li><strong>Crush:</strong> Target's AV counts as <strong>2 at most</strong> (affects plate/harness).
+</li>
+<li><strong>Pierce (gap):</strong> If damage <strong>after shield soak</strong> (including Heavy) is <strong>5+</strong> (<strong>4+</strong> for a trained two-handed Spear), <strong>AV 2 or less</strong> (cloth, mail) is ignored. No effect on plate (AV 3+). Against helpless/prone/pinned/restrained targets in melee, Pierce ignores armour entirely.
+</li>
+<li><strong>Powerful</strong> (Crossbow): AV counts as <strong>2 at most</strong> (like Crush).
+</li>
+<li><strong>Firearm</strong> (Pistol, Musket): Ignores armour completely.
+</li>
+<li>Weapons with multiple types use the best one (Poleaxe requires <em>Polearms</em> training for <em>Versatile head</em>; untrained uses Slash).
+</li></ul>
+<h3>Heavy-Hit Thresholds (before armour, same for melee and shots)</h3>
+<p>Used for <em>Strike to Stun</em> and <em>Strike to Injure</em>:</p>
+<ul>
+<li><strong>Small:</strong> 3 · <strong>Medium:</strong> 6 · <strong>Big:</strong> 8 · <strong>Huge:</strong> 11 · <strong>Colossal:</strong> 14
+</li></ul>
+<hr>
+<h2 id="en-combat-7" data-anchor="combat-7">7. Ranged Combat</h2>
+<ul>
+<li><strong>Range bands:</strong> <code>Short</code> = Near, <code>Medium</code> = Far, <code>Long</code> = Distant. Shooting 1 band beyond gives Disadvantage.
+</li>
+<li><strong>Vs. Evader:</strong> Target rolls <code>DEX</code> with Advantage (if not attacked in melee); a failed check counts as <code>0</code>. Shooter rolls at or under <code>Ranged</code> and hits if their success beats the target's result.
+</li>
+<li><strong>Vs. Cover / Engaged:</strong> Shooter must succeed <strong>and beat</strong> the target's best cover value (cover does <strong>not</strong> stack):
+<ul>
+<li class="optional-item"><strong>Engaged in melee:</strong> <code>+1</code> (<em>optional rule:</em> <code>+2</code>). No engaged cover when shooting the enemy you are engaged with.
+</li>
+<li><strong>Partial cover (terrain):</strong> <code>+2</code>.
+</li>
+<li><strong>Full cover:</strong> Cannot be targeted.
+</li></ul>
+</li>
+<li><strong>Vs. Unopposed target:</strong> Pass at or under <code>Ranged</code> hits.
+</li>
+<li><strong>Damage:</strong> Always the shooter's <strong>full roll + Heavy N</strong> (not a margin), then Shield soak (2 for Shield, 0 for Buckler), then armour.
+</li>
+<li><strong>Ranged Pierce gap:</strong> Opens at <strong>5+</strong> on <code>roll + Heavy</code> (after shield soak), ignoring AV ≤ 2.
+</li>
+<li><strong>Reload N:</strong> Spend N declarations reloading (busy). Only a <code>Sidearm</code> (Pistol) can be fired while engaged.
+</li>
+<li><strong>Slow (untrained bows):</strong> Equivalent to Reload 1 (first shot of a fight requires no set-up).
+</li></ul>
+<hr>
+<h2 id="en-combat-8" data-anchor="combat-8">8. Tricks, Conditions &amp; Teamwork</h2>
+<p>A trick aims for a condition instead of damage (binary: winning cancels the target's action against you and applies the condition).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Rung / Trick</th>
+<th>Prerequisite</th>
+<th>Stat</th>
+<th>Effect</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Distance</strong> (<code>Close in</code> / <code>Keep away</code>)</td>
+<td>None</td>
+<td><code>DEX</code> or <code>Melee</code></td>
+<td>Moves the Reach marker to you.</td>
+</tr>
+<tr>
+<td><strong>Prone</strong> (sweep/shove)</td>
+<td>None</td>
+<td><code>STR</code> or <code>Melee</code></td>
+<td>Target falls prone (melee attackers get Advantage). Standing is free if you win your exchange or nobody acts on you.</td>
+</tr>
+<tr>
+<td><strong>Pinned</strong></td>
+<td>Prone, Close</td>
+<td><code>STR</code> or <code>Melee</code></td>
+<td>Target is held; melee attackers get Advantage; may still attack (stays pinned) or Break Free.</td>
+</tr>
+<tr>
+<td><strong>Restrained</strong></td>
+<td>Pinned</td>
+<td><code>STR</code> or <code>Melee</code></td>
+<td>Target cannot attack (only Break Free); <strong>helpless</strong> to everyone except the holder.</td>
+</tr>
+<tr>
+<td><strong>Disarm</strong></td>
+<td>Engaged</td>
+<td><code>DEX</code> or <code>Melee</code></td>
+<td>Target drops weapon on the ground (0 slots until picked up). With <em>Hook</em> (trained Axe), can tear away a shield instead.</td>
+</tr>
+<tr>
+<td><strong>Menace / Blather</strong></td>
+<td>Trait</td>
+<td><code>WIL</code></td>
+<td>Target is <strong>rattled</strong> (declared action next exchange has no effect, roll still defends). Menace breaks off wounded or Grit 1 NPCs; Blather fails on anyone you hurt.</td>
+</tr>
+</tbody></table></div>
+<h3>Holds &amp; Break Free</h3>
+<ul>
+<li><strong>Break Free</strong> rolls <code>STR</code> (or <code>DEX</code> with <em>Contortionist</em>) against the primary holder's roll (or a monster's fixed <code>Might</code>). Winning ends the hold (target is prone).
+</li>
+<li><strong>Supporters:</strong> Allies actively holding or making Close/unarmed attacks on the held target add <code>+1</code> die to the holder. Swinging a Medium/Long weapon or fighting someone else drops the hold.
+</li>
+<li><strong>Hold rescue:</strong> Damage to the primary holder (before armour) from someone <em>other than the held target</em>, or knocking the holder prone/rattled, breaks the hold at the end of the exchange. <em>(Big+ monsters only drop a hold on Wounds, prone, or rattled.)</em>
+</li></ul>
+<h3>Team Tricks</h3>
+<ul>
+<li>Multiple allies declaring the same trick on the same target automatically form a <strong>team</strong>.
+</li>
+<li>The member whose <strong>declared stat is highest</strong> leads and rolls it.
+</li>
+<li>Each extra member skips <strong>1 missing prerequisite rung</strong> (in ladder order) AND chooses either <strong>+1 die</strong> (cap +3) <strong>or +1 additional effect</strong> (all effects land on the one win). A team reaching Restrained also takes the target's weapon.
+</li></ul>
+<hr>
+<h2 id="en-combat-9" data-anchor="combat-9">9. Ambush, Sneaking &amp; Non-Lethal</h2>
+<ul>
+<li><strong>Prepared ambush:</strong> No roll; unaware targets are ambushed.
+</li>
+<li><strong>Sneaking:</strong> Without <em>Stealth</em>, roll <code>DEX</code> (unopposed vs. clueless; opposed vs. watcher's <code>WIL</code>, tie/double fail = noticed). <em>Stealth</em> skips the roll vs. clueless and ignores environmental Disadvantage vs. watchers.
+</li>
+<li><strong>Alert (Trait):</strong> Never unaware; may Evade ambushes and warn allies.
+</li>
+<li><strong>Non-lethal:</strong> Free declaration (no Trait; impossible while Frenzied). Deals subdual damage to HP only (never Wounds/Injuries); 0 HP = knocked out cold. Does not bypass HP against unaware targets.
+</li></ul>
+</article>
+<article class="chapter" data-chapter="injuries">
+<h1 id="en-injuries" data-anchor="injuries">Injuries</h1>
+<h2 id="en-injuries-1" data-anchor="injuries-1">1. When an Injury Happens</h2>
+<ul>
+<li>Every attack that deals <strong>Wounds</strong> (damage past <code>0 HP</code>, or straight to Wounds) causes <strong>exactly one Injury</strong>, read at the character's <strong>new cumulative Wound total</strong>.
+</li>
+<li>A blow dealing multiple Wounds at once causes one Injury at the band reached, not multiple Injuries.
+</li></ul>
+<h3>Wound Bands (PCs &amp; NPCs)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Wounds</th>
+<th>Band</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1–3</strong></td>
+<td>Minor</td>
+</tr>
+<tr>
+<td><strong>4–5</strong></td>
+<td>Major</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>Grim</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td>Dead</td>
+</tr>
+</tbody></table></div>
+<h3>Hit Location (1d12)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>d12</th>
+<th>Location</th>
+</tr></thead><tbody>
+<tr>
+<td><code>1–3</code></td>
+<td>Legs</td>
+</tr>
+<tr>
+<td><code>4–6</code></td>
+<td>Arms</td>
+</tr>
+<tr>
+<td><code>7–10</code></td>
+<td>Body</td>
+</tr>
+<tr>
+<td><code>11–12</code></td>
+<td>Head</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Roll <code>1d12</code> for <strong>Location</strong> and <code>1d12</code> (mapped 1–6) for the <strong>Entry</strong> on the Injury grid by damage type (<code>Slash</code>, <code>Crush</code>, <code>Pierce</code>), location, and band.
+</li>
+<li><strong>Strike to Injure (Trait):</strong> Roll location and entry d12s together and choose which die is which. If a single hit reaches the heavy-hit threshold before armour and wouldn't cause an Injury, 1 point goes straight to Wounds so it does.
+</li></ul>
+<hr>
+<h2 id="en-injuries-2" data-anchor="injuries-2">2. Momentary Effects</h2>
+<p>If an Injury names a check, the victim rolls to resist; if marked automatic, it happens immediately.</p>
+<ul>
+<li><em>Tough</em> ignores the momentary effect of a <strong>Minor</strong> Injury.
+</li>
+<li><em>Battle Frenzy</em> ignores <strong>Pain</strong>.
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Effect</th>
+<th>Resist Check</th>
+<th>On Failure</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Drop</strong></td>
+<td><code>STR</code></td>
+<td>Drop what that hand holds</td>
+</tr>
+<tr>
+<td><strong>Fall</strong></td>
+<td><code>DEX</code></td>
+<td>Fall prone</td>
+</tr>
+<tr>
+<td><strong>Pain</strong> (vomit, scream, double over)</td>
+<td><code>WIL</code></td>
+<td>Rattled</td>
+</tr>
+<tr>
+<td><strong>Winded</strong></td>
+<td><code>STR</code></td>
+<td>Rattled</td>
+</tr>
+<tr>
+<td><strong>Stagger</strong></td>
+<td><code>DEX</code></td>
+<td>Lose the Reach marker to that opponent</td>
+</tr>
+<tr>
+<td><strong>Blood in the eyes</strong></td>
+<td>None</td>
+<td>Disadvantage on attacks and tricks until wiped (Evade and wiping roll normally; wiping costs your declaration)</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="en-injuries-3" data-anchor="injuries-3">3. Unconscious</h2>
+<ul>
+<li>An unconscious character declares nothing and is <strong>helpless</strong> (melee attacks deal full <code>Melee</code> straight to Wounds).
+</li>
+<li><strong>Below Grim:</strong> Wakes when an ally rouses them (a declaration) or on a passed <code>WIL</code> check at the start of an exchange.
+</li>
+<li><strong>At Grim:</strong> Stays down until treated or the fight ends.
+</li></ul>
+<hr>
+<h2 id="en-injuries-4" data-anchor="injuries-4">4. Bleeding</h2>
+<ul>
+<li>Adds <strong>+1 Wound</strong> per interval until stopped (skips HP, rolls no Injury, clears on Long Rest; 7th Wound kills).
+</li>
+<li>Only the <strong>worst</strong> bleeding ticks. The first tick occurs one full interval <em>after</em> the Injury (a Massive bleed from exchange 1 ticks at the end of exchange 2, giving a healer 1 attempt first).
+</li>
+<li>Treating takes 1 declaration in a fight (~1 minute outside). You may treat yourself except for Massive bleeding.
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Speed</th>
+<th>+1 Wound</th>
+<th>Without Medical</th>
+<th>With Medical</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Light</strong></td>
+<td>Per hour of exertion; stops after Short Rest</td>
+<td>Bind with cloth (no roll)</td>
+<td>No roll</td>
+</tr>
+<tr>
+<td><strong>Heavy</strong></td>
+<td>Per minute (~10 exchanges)</td>
+<td><code>DEX</code> check, limbs only (tourniquet)</td>
+<td>No roll with supplies (<code>DEX</code> if improvised)</td>
+</tr>
+<tr>
+<td><strong>Massive</strong></td>
+<td>Per exchange</td>
+<td>Impossible</td>
+<td><code>DEX</code> check with adequate instruments</td>
+</tr>
+<tr>
+<td><strong>Internal</strong> (Light or Heavy)</td>
+<td>As its speed</td>
+<td>Impossible</td>
+<td>Heavy: <code>DEX</code> stabilises to Light. Light: surgery only (never stops on its own, doesn't tick at rest)</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Examination:</strong> Costs 1 declaration in a fight (~1 minute outside). <em>Medical</em> reveals exact healing time and whether bleeding is internal.
+</li></ul>
+<hr>
+<h2 id="en-injuries-5" data-anchor="injuries-5">5. Healing &amp; Inventory Slots</h2>
+<ul>
+<li><strong>Healing Injuries</strong> occupy <strong>1 inventory slot</strong> until healed (<strong>near-death</strong> Grim Injuries occupy <strong>2 slots</strong> and heal in <code>6 + d6 weeks</code>).
+</li>
+<li><strong>Arm Injuries</strong> occupy that hand's slot.
+</li>
+<li><strong>Permanent Injuries:</strong> At Major, carry a restriction only; at Grim, occupy <strong>1 slot permanently</strong>.
+</li>
+<li>Daily care by a <em>Medical</em> holder with supplies <strong>halves healing time</strong> (rounded up).
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Band</th>
+<th>Slash</th>
+<th>Pierce</th>
+<th>Crush</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Minor</strong></td>
+<td>d3 days</td>
+<td>d3 days</td>
+<td>3 + d4 days</td>
+</tr>
+<tr>
+<td><strong>Major</strong></td>
+<td>d2 weeks</td>
+<td>1 + d2 weeks</td>
+<td>2 + d4 weeks</td>
+</tr>
+<tr>
+<td><strong>Grim</strong></td>
+<td>2 + d2 weeks</td>
+<td>3 + d3 weeks</td>
+<td>6 + d6 weeks</td>
+</tr>
+</tbody></table></div>
+<p><em>(Near-death Injuries and open fractures also risk <strong>Infection</strong>; see <a href="#core">Core Rules</a>.)</em></p>
+</article>
+<article class="chapter" data-chapter="equipment">
+<h1 id="en-equipment" data-anchor="equipment">Equipment, Weapon Training &amp; Inventory</h1>
+<h2 id="en-equipment-1" data-anchor="equipment-1">1. Melee Weapons &amp; Shields</h2>
+<p>No weapon has a Skill Bonus (<code>SB</code>). The only numeric weapon bonus is <strong>Heavy N</strong> (<code>+N</code> damage on a hit).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Weapon</th>
+<th>Reach</th>
+<th>Hands</th>
+<th>Slots (Stowed)</th>
+<th>Type</th>
+<th>Training Class</th>
+<th>Base Properties</th>
+<th>Trained Property</th>
+</tr></thead><tbody>
+<tr>
+<td>Unarmed</td>
+<td>None</td>
+<td>—</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>Never holds Reach marker</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Knuckle-dusters</td>
+<td>Close</td>
+<td>1</td>
+<td>0</td>
+<td>Crush</td>
+<td>—</td>
+<td>Counts as armed, Concealable, Cheap</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Dagger / Knife</td>
+<td>Close</td>
+<td>1</td>
+<td>1</td>
+<td>Slash / Pierce</td>
+<td>— <em>(Blades for off-hand)</em></td>
+<td>Concealable</td>
+<td>Off-hand dagger (soaks 1 vs. named target)</td>
+</tr>
+<tr>
+<td>Club</td>
+<td>Medium</td>
+<td>1</td>
+<td>1</td>
+<td>Crush</td>
+<td>—</td>
+<td>Cheap</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Quarterstaff</td>
+<td>Long (2H) / Medium (1H)</td>
+<td>1 or 2</td>
+<td>2 (Bulky)</td>
+<td>Crush</td>
+<td>—</td>
+<td>Cheap, Bulky</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Sword</td>
+<td>Medium</td>
+<td>1</td>
+<td>1</td>
+<td>Slash / Pierce</td>
+<td>Blades</td>
+<td>—</td>
+<td><strong>Half-sword:</strong> fights as Close at Close distance</td>
+</tr>
+<tr>
+<td>Rapier</td>
+<td>Medium</td>
+<td>1</td>
+<td>1</td>
+<td>Pierce</td>
+<td>Blades</td>
+<td>Long blade (holds Reach vs Close &amp; Medium)</td>
+<td><strong>Fencing:</strong> vs AV 0, Pierce also gets Slash +1</td>
+</tr>
+<tr>
+<td>Greatsword</td>
+<td>Long</td>
+<td>2</td>
+<td>2 (Bulky)</td>
+<td>Slash / Pierce</td>
+<td>Blades</td>
+<td>Bulky</td>
+<td><strong>Mordhau:</strong> winning Prone trick also rattles</td>
+</tr>
+<tr>
+<td>Axe</td>
+<td>Medium</td>
+<td>1</td>
+<td>1</td>
+<td>Slash</td>
+<td>Heavy</td>
+<td>—</td>
+<td><strong>Hook:</strong> Disarm can tear away a shield (2 declarations to recover)</td>
+</tr>
+<tr>
+<td>Mace / Warhammer</td>
+<td>Medium</td>
+<td>1</td>
+<td>1</td>
+<td>Crush</td>
+<td>Heavy</td>
+<td>—</td>
+<td><strong>Stun:</strong> winning Prone trick also rattles</td>
+</tr>
+<tr>
+<td>Maul</td>
+<td>Medium</td>
+<td>2</td>
+<td>2 (Bulky)</td>
+<td>Crush</td>
+<td>Heavy</td>
+<td>Heavy 1, Bulky</td>
+<td><strong>Knockdown:</strong> may knock prone instead of dealing damage</td>
+</tr>
+<tr>
+<td>Spear</td>
+<td>Long (2H) / Medium (1H)</td>
+<td>1 or 2</td>
+<td>2 (Bulky)</td>
+<td>Pierce</td>
+<td>Polearms</td>
+<td>Bulky</td>
+<td><strong>Two-handed grip:</strong> 2H Pierce gap opens at 4+ (AV ≤ 2)</td>
+</tr>
+<tr>
+<td>Poleaxe / Halberd</td>
+<td>Long</td>
+<td>2</td>
+<td>2 (Bulky)</td>
+<td>Slash / Crush / Pierce</td>
+<td>Polearms</td>
+<td>Bulky (untrained: Slash only)</td>
+<td><strong>Versatile head:</strong> choose damage type after the hit</td>
+</tr>
+<tr>
+<td>Buckler</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>—</td>
+<td>Shields</td>
+<td>SV 1 melee soak (1 attacker); nothing vs shots</td>
+<td><strong>Disarm</strong> attacker on fully soaked attack/trick/hold</td>
+</tr>
+<tr>
+<td>Shield</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>—</td>
+<td>Shields</td>
+<td>SV 2 melee soak (front) &amp; shots</td>
+<td><strong>Take Reach marker</strong> on fully soaked attack/trick/hold (not monsters); <strong>Stun</strong> on bash</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="en-equipment-2" data-anchor="equipment-2">2. Ranged Weapons</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Weapon</th>
+<th>Base Range</th>
+<th>Trained Range</th>
+<th>Hands</th>
+<th>Slots (Stowed)</th>
+<th>Type</th>
+<th>Reload (Base / Trained)</th>
+<th>Training Class</th>
+<th>Base Properties</th>
+<th>Trained Property</th>
+</tr></thead><tbody>
+<tr>
+<td>Thrown knife</td>
+<td>Short</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>Pierce</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Thrown axe</td>
+<td>Short</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>Slash</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Sling</td>
+<td>Short</td>
+<td>Medium</td>
+<td>1</td>
+<td>1</td>
+<td>Crush</td>
+<td>—</td>
+<td>Slings</td>
+<td>Cheap</td>
+<td>Range Medium</td>
+</tr>
+<tr>
+<td>Bow</td>
+<td>Medium</td>
+<td>Long</td>
+<td>2</td>
+<td>1</td>
+<td>Pierce</td>
+<td>Slow / —</td>
+<td>Bows</td>
+<td>Slow</td>
+<td>Range Long, not Slow</td>
+</tr>
+<tr>
+<td>War bow</td>
+<td>Short</td>
+<td>Long</td>
+<td>2</td>
+<td>2 (Bulky)</td>
+<td>Pierce</td>
+<td>Slow / —</td>
+<td>Bows</td>
+<td>Slow, Bulky</td>
+<td>Range Long, not Slow, <strong>Heavy 1</strong></td>
+</tr>
+<tr>
+<td>Crossbow</td>
+<td>Long</td>
+<td>—</td>
+<td>2</td>
+<td>2 (Bulky)</td>
+<td>Pierce</td>
+<td>1</td>
+<td>—</td>
+<td>Heavy 2, Powerful, Bulky</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Pistol</td>
+<td>Medium</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>Pierce</td>
+<td>3 / 2</td>
+<td>Firearms*</td>
+<td>Firearm, Sidearm, Heavy 3, Noise &amp; Smoke</td>
+<td>Reload 2</td>
+</tr>
+<tr>
+<td>Musket</td>
+<td>Long</td>
+<td>—</td>
+<td>2</td>
+<td>2 (Bulky)</td>
+<td>Pierce</td>
+<td>3 / 2</td>
+<td>Firearms*</td>
+<td>Firearm, Heavy 4, Noise &amp; Smoke, Bulky</td>
+<td>Reload 2</td>
+</tr>
+<tr>
+<td>Blunderbuss</td>
+<td>Short</td>
+<td>—</td>
+<td>2</td>
+<td>1</td>
+<td>Pierce</td>
+<td>3 / 2</td>
+<td>Firearms*</td>
+<td>Splash (up to 3), Heavy 1, Noise &amp; Smoke</td>
+<td>Reload 2</td>
+</tr>
+</tbody></table></div>
+<p><em>\</em>Firearms apply only in settings with the "Firearms in this setting" world option enabled.*</p>
+<hr>
+<h2 id="en-equipment-3" data-anchor="equipment-3">3. Weapon Training</h2>
+<ul>
+<li><strong>7 classes:</strong> <code>blades</code>, <code>heavy</code>, <code>polearms</code>, <code>shields</code>, <code>bows</code>, <code>slings</code>, <code>firearms</code>.
+</li>
+<li>A training entry can also be a <strong>single weapon</strong> (<code>axe</code>, <code>maul</code>, <code>bow</code>, <code>war-bow</code>) granted by a Career.
+</li>
+<li><strong>Untrained wielders</strong> have no numeric penalty and no Disadvantage—they simply lack the weapon's <strong>Trained Property</strong> (and keep base properties like Slow or Reload 3).
+</li>
+<li><strong>Sources of training:</strong> free from your Career's <code>Training</code> column, or bought as a class via an advancement step (in place of a Trait, with a teacher in the fiction).
+</li>
+<li><strong>Shields training</strong> fires on a fully soaked attack, trick, or hold <strong>only when the bearer is neither busy nor rattled</strong> (the soak itself still works while busy/rattled, just not while Evading, pinned, restrained, helpless, or unaware).
+</li>
+<li><strong>Off-hand dagger</strong> requires <code>blades</code> training, a dagger/knife <strong>held</strong> in the off hand, no shield, no two-handed weapon, and not the declared weapon.
+</li></ul>
+<hr>
+<h2 id="en-equipment-4" data-anchor="equipment-4">4. Armour</h2>
+<p>Body armour pieces add up to <strong>at most 4 slots</strong>; any helmet adds <strong>+1 slot</strong>. Metal armour gives Disadvantage on Stealth and swimming.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Piece</th>
+<th>AV</th>
+<th>Coverage</th>
+<th>Slots</th>
+<th>Metal?</th>
+</tr></thead><tbody>
+<tr>
+<td>Padded jack</td>
+<td>1</td>
+<td>Body</td>
+<td>1</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Gambeson</td>
+<td>1</td>
+<td>Body, Arms</td>
+<td>1</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Mail shirt</td>
+<td>2</td>
+<td>Body, Arms</td>
+<td>2</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Hauberk</td>
+<td>2</td>
+<td>Body, Arms, Legs</td>
+<td>2</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Brigandine / breastplate</td>
+<td>3</td>
+<td>Body</td>
+<td>2</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Plate arms</td>
+<td>3</td>
+<td>Arms</td>
+<td>1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Plate legs</td>
+<td>3</td>
+<td>Legs</td>
+<td>1</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Full harness</td>
+<td>4</td>
+<td>All</td>
+<td>4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Open helmet</td>
+<td>2</td>
+<td>Head</td>
+<td>1</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Closed helmet</td>
+<td>3</td>
+<td>Head</td>
+<td>1</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Great helm</td>
+<td>4</td>
+<td>Head</td>
+<td>1</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="en-equipment-5" data-anchor="equipment-5">5. Inventory &amp; Stacks (10-Slot System)</h2>
+<ul>
+<li><strong>10 slots total:</strong> <strong>2 hands + 8 carried</strong> for everyone (not tied to STR).
+</li>
+<li><strong>1 slot:</strong> one-handed weapon, shield, quiver or bag of bolts/shot (no ammo count kept), 1 day's rations, waterskin, lantern, 3 torches, rope, tool kit, bedroll, grimoire, plain Bow.
+</li>
+<li><strong>Bulky (2 slots):</strong> two-handed weapons, polearms, Spear, Quarterstaff, Crossbow, Musket, War bow, tent, cask. Held in both hands it fills the hands; stowed it takes <strong>2 carried slots</strong>. <em>(Spear and Quarterstaff may be held 1H or 2H.)</em>
+</li>
+<li><strong>Small items (0 slots):</strong> boot knife, ring, letter, flint, purse, coins, knuckle-dusters. GM may assign a slot to a pile of small items.
+</li>
+<li><strong>Stacks (gear only):</strong> Weapons, shields, and armour never stack (always quantity 1). Gear uses <code>slots = ceil(quantity / perSlot) × (Bulky ? 2 : 1)</code>. Defaults: torches 3/slot, books 4/slot, rations 1/slot, small items 0.
+</li>
+<li><strong>At hand (belt):</strong> Up to <strong>2 carried slots</strong> (not armour). Drawing or stowing an at-hand item is a minor action; fetching any other stowed item from the pack takes your full declaration (busy).
+</li>
+<li><strong>Fatigue &amp; Injuries:</strong> Each Fatigue fills 1 slot; healing Injury fills 1 slot (near-death 2; arm Injury fills that hand); Grim Permanent Injury fills 1 slot permanently.
+</li>
+<li><strong>Full pack:</strong> All 10 slots filled (by items, Injuries, or Fatigue) → <strong>HP drops to 0</strong>, cannot rise above 0, <strong>cannot run</strong>. If something needs a slot and none is free: <strong>drop an item</strong> (or 1 from a stack; worn armour cannot be dropped) <strong>or take 1 Wound</strong> (no Injury).
+</li>
+<li><strong>Disarmed weapons:</strong> Sit on the ground (0 slots) until picked up.
+</li></ul>
+</article>
+<article class="chapter" data-chapter="careers">
+<h1 id="en-careers" data-anchor="careers">Careers &amp; Advancement</h1>
+<h2 id="en-careers-1" data-anchor="careers-1">1. Career Packages (Tiers 3–6, Budget 5)</h2>
+<p>A Career sets starting <strong>Melee</strong> and <strong>Ranged</strong> directly (values 3–6), grants free <strong>Training</strong>, <strong>Knowledge</strong>, and <strong>Trappings</strong>, and gives <strong>choice points</strong> from a budget of <strong>5</strong>:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Item</th>
+<th>Cost</th>
+<th>Limit at Creation</th>
+</tr></thead><tbody>
+<tr>
+<td>Melee / Ranged tier above 3</td>
+<td>1 per step (4 = 1, 5 = 2, 6 = 3)</td>
+<td>Capped at <strong>6</strong></td>
+</tr>
+<tr>
+<td>Fixed Trait</td>
+<td>Medical = 1, Witchcraft = 2</td>
+<td>Fixed</td>
+</tr>
+<tr>
+<td><code>+1</code> to one listed Attribute</td>
+<td>1</td>
+<td>Once</td>
+</tr>
+<tr>
+<td>Listed Trait</td>
+<td>1</td>
+<td>Once each</td>
+</tr>
+<tr>
+<td>Extra <code>+1 Melee</code> or <code>+1 Ranged</code></td>
+<td>1</td>
+<td>Once total (Melee <em>or</em> Ranged), cap 6</td>
+</tr>
+<tr>
+<td>Weapon Training (<code>Training</code> column)</td>
+<td><strong>Free</strong></td>
+<td>Granted by Career</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="en-careers-2" data-anchor="careers-2">2. Advancement</h2>
+<p>Progression is story-based. When the GM grants a step, each PC picks <strong>one</strong> option:</p>
+<ul>
+<li><code>+1 STR</code>, <code>+1 DEX</code>, or <code>+1 WIL</code> (each attribute is its own option; <code>+1 STR</code> also adds <code>+1</code> current HP)
+</li>
+<li><code>+1 Melee</code> or <code>+1 Ranged</code> (no cap after creation; 6 is only the starting cap)
+</li>
+<li><code>+1 Trait</code> <strong>or</strong> a new <strong>weapon training class</strong> (needs a teacher in the fiction; single-weapon entries come only from Careers)
+</li>
+<li><code>+1 known spell</code> (magic Trait holders)
+</li></ul>
+<p><strong>Limits:</strong></p>
+<ol>
+<li><strong>No repeats:</strong> Cannot take the same option on two consecutive steps.
+</li>
+<li><strong>Fiction first:</strong> Each step needs a teacher, practice, or real use since the last step.
+</li>
+<li><strong>No "new Career" step</strong>: new Career Knowledge comes from the fiction (the GM writes it on the sheet after real time spent in a trade; no step is spent).
+</li></ol>
+<hr>
+<h2 id="en-careers-3" data-anchor="careers-3">3. The 36 Careers (d66)</h2>
+<p><em>Training <code>*</code> = only when firearms are enabled in the setting; <code>(else bow)</code> applies when firearms are off.</em></p>
+<div class="table-wrap"><table><thead><tr>
+<th>d66</th>
+<th>Career</th>
+<th>Melee</th>
+<th>Ranged</th>
+<th>Fixed</th>
+<th>Points Left</th>
+<th>Attribute</th>
+<th>Traits</th>
+<th>Training</th>
+</tr></thead><tbody>
+<tr>
+<td>11</td>
+<td>Street Rat</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>DEX or WIL</td>
+<td>Alert, Sleight of Hand, Stealth</td>
+<td>slings</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Bargee</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>STR or DEX</td>
+<td>Boating, Swimming, Bushcraft</td>
+<td>–</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Starving Artist</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>DEX or WIL</td>
+<td>Craft [Artwork], Literate, Charm</td>
+<td>–</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Forester</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>STR or DEX</td>
+<td>Bushcraft, Acrobatics, Craft [Woodwork]</td>
+<td>axe, bow</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Graverobber</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>STR or DEX</td>
+<td>Stealth, Burglary, Hardy</td>
+<td>–</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Soldier</td>
+<td>6</td>
+<td>4</td>
+<td>–</td>
+<td>1</td>
+<td>STR</td>
+<td>Brave, Leadership</td>
+<td>blades, polearms, shields, war-bow, firearms*</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Labourer</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>STR</td>
+<td>Craft [Trade], Hardy, Consume Alcohol</td>
+<td>axe, maul</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Bawd</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL or DEX</td>
+<td>Streetwise, Blather, Charm</td>
+<td>–</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Gaoler</td>
+<td>5</td>
+<td>3</td>
+<td>–</td>
+<td>3</td>
+<td>STR</td>
+<td>Alert, Strike to Stun, Menace</td>
+<td>heavy</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Old Salt</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>STR or DEX</td>
+<td>Boating, Swimming, Gambling</td>
+<td>blades</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Thief</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>DEX or WIL</td>
+<td>Burglary, Sleight of Hand, Stealth</td>
+<td>–</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Charlatan</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL or DEX</td>
+<td>Blather, Acting, Sleight of Hand</td>
+<td>–</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Revolting Peasant</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>STR or WIL</td>
+<td>Animal Handling, Craft [Trade], Hardy</td>
+<td>polearms, slings</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Initiate</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL</td>
+<td>Faithful, Literate, Erudite</td>
+<td>–</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Coach Driver</td>
+<td>4</td>
+<td>4</td>
+<td>–</td>
+<td>3</td>
+<td>STR or DEX</td>
+<td>Animal Handling, Streetwise, Ride</td>
+<td>firearms*</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Outlaw</td>
+<td>5</td>
+<td>5</td>
+<td>–</td>
+<td>1</td>
+<td>DEX</td>
+<td>Stealth, Strike to Stun, Menace</td>
+<td>blades, bow</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Bounty Hunter</td>
+<td>5</td>
+<td>4</td>
+<td>–</td>
+<td>2</td>
+<td>STR or DEX</td>
+<td>Bushcraft, Stealth, Literate</td>
+<td>blades, firearms* (else bow)</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Alchemist</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL or DEX</td>
+<td>Erudite, Blather, Literate</td>
+<td>–</td>
+</tr>
+<tr>
+<td>41</td>
+<td>Loyal Servant</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>DEX or WIL</td>
+<td>Animal Handling, Craft [Cooking], Alert</td>
+<td>–</td>
+</tr>
+<tr>
+<td>42</td>
+<td>Hunter</td>
+<td>3</td>
+<td>6</td>
+<td>–</td>
+<td>2</td>
+<td>DEX</td>
+<td>Bushcraft, Stealth, Animal Handling</td>
+<td>bow</td>
+</tr>
+<tr>
+<td>43</td>
+<td>Entertainer</td>
+<td>3</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>DEX</td>
+<td>Acrobatics, Performer, Animal Handling</td>
+<td>–</td>
+</tr>
+<tr>
+<td>44</td>
+<td>Slayer</td>
+<td>6</td>
+<td>3</td>
+<td>–</td>
+<td>2</td>
+<td>STR or WIL</td>
+<td>Alert, Brave, Monster Slaying</td>
+<td>heavy, polearms</td>
+</tr>
+<tr>
+<td>45</td>
+<td>Barber-Surgeon</td>
+<td>3</td>
+<td>3</td>
+<td>Medical</td>
+<td>4</td>
+<td>DEX or WIL</td>
+<td>Herbalism, Literate, Strike to Injure</td>
+<td>–</td>
+</tr>
+<tr>
+<td>46</td>
+<td>Gambler</td>
+<td>3</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>DEX or WIL</td>
+<td>Gambling, Sleight of Hand, Alert</td>
+<td>–</td>
+</tr>
+<tr>
+<td>51</td>
+<td>Vermin Snatcher</td>
+<td>5</td>
+<td>3</td>
+<td>–</td>
+<td>3</td>
+<td>STR or DEX</td>
+<td>Animal Handling, Herbalism, Hardy</td>
+<td>–</td>
+</tr>
+<tr>
+<td>52</td>
+<td>Witch</td>
+<td>3</td>
+<td>3</td>
+<td>Witchcraft</td>
+<td>3</td>
+<td>WIL</td>
+<td>Herbalism</td>
+<td>–</td>
+</tr>
+<tr>
+<td>53</td>
+<td>Student</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL or DEX</td>
+<td>Literate, Blather, Erudite</td>
+<td>–</td>
+</tr>
+<tr>
+<td>54</td>
+<td>Itinerant Peddler</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL or STR</td>
+<td>Bargaining, Streetwise, Animal Handling</td>
+<td>–</td>
+</tr>
+<tr>
+<td>55</td>
+<td>Duelist</td>
+<td>6</td>
+<td>3</td>
+<td>–</td>
+<td>2</td>
+<td>DEX</td>
+<td>Menace, Blather, Alert</td>
+<td>blades, shields</td>
+</tr>
+<tr>
+<td>56</td>
+<td>Engineer</td>
+<td>3</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>WIL or DEX</td>
+<td>Literate, Erudite, Craft [Mechanisms]</td>
+<td>firearms*</td>
+</tr>
+<tr>
+<td>61</td>
+<td>Smuggler</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>DEX or STR</td>
+<td>Stealth, Boating, Streetwise</td>
+<td>blades, firearms*</td>
+</tr>
+<tr>
+<td>62</td>
+<td>Bum-Bailiff</td>
+<td>5</td>
+<td>3</td>
+<td>–</td>
+<td>3</td>
+<td>STR or WIL</td>
+<td>Literate, Menace, Streetwise</td>
+<td>heavy</td>
+</tr>
+<tr>
+<td>63</td>
+<td>Rabble Rouser</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL</td>
+<td>Leadership, Literate, Blather</td>
+<td>–</td>
+</tr>
+<tr>
+<td>64</td>
+<td>Apothecary</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>DEX or WIL</td>
+<td>Herbalism, Medical, Literate</td>
+<td>–</td>
+</tr>
+<tr>
+<td>65</td>
+<td>Agent</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>WIL or DEX</td>
+<td>Acting, Literate, Charm</td>
+<td>–</td>
+</tr>
+<tr>
+<td>66</td>
+<td>Clueless Noble</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>WIL or STR</td>
+<td>Ride, Literate, Languages</td>
+<td>blades</td>
+</tr>
+</tbody></table></div>
+</article>
+<article class="chapter" data-chapter="traits">
+<h1 id="en-traits" data-anchor="traits">Traits</h1>
+<h2 id="en-traits-1" data-anchor="traits-1">Principle</h2>
+<p><strong>No Trait adds dice, Advantage, or a flat numeric bonus to a combat roll.</strong> Every Trait is one or more of four kinds:</p>
+<ul>
+<li><strong>Permission:</strong> lets you do something others cannot do at all.
+</li>
+<li><strong>Exemption:</strong> removes a roll others must make (not when genuinely hard or contested).
+</li>
+<li><strong>Option:</strong> adds a new choice inside an exchange.
+</li>
+<li><strong>Swap:</strong> lets a roll use a different stat.
+</li></ul>
+<p>Outside a fight, anyone may attempt what a Trait covers (rolling where a holder would not). In a fight, specialist tricks (<em>Menace</em>, <em>Blather</em>, <em>Sleight of Hand</em>) are for holders only.</p>
+<hr>
+<h2 id="en-traits-2" data-anchor="traits-2">Random Trait Table (d6 / d8)</h2>
+<p>Roll <code>1d6</code> (row) and <code>1d8</code> (column). Reroll any <strong>Reroll</strong> cell.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>d6 / d8</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Acrobatics</td>
+<td>Acting</td>
+<td>Alert</td>
+<td><em>(Reroll)</em></td>
+<td>Animal Handling</td>
+<td><em>(Reroll)</em></td>
+<td>Battle Frenzy</td>
+<td>Blather</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Boating</td>
+<td>Brave</td>
+<td>Burglary</td>
+<td>Bushcraft</td>
+<td>Charm</td>
+<td>Consume Alcohol</td>
+<td>Contortionist</td>
+<td>Craft [Trade]</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><em>(Reroll)</em></td>
+<td>Erudite</td>
+<td>Faithful</td>
+<td>Fire-eating</td>
+<td>Fleet-footed</td>
+<td>Gambling</td>
+<td>Hardy</td>
+<td>Herbalism</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Languages</td>
+<td>Leadership</td>
+<td>Literate</td>
+<td><em>(Reroll)</em></td>
+<td><em>(Reroll)</em></td>
+<td><em>(Reroll)</em></td>
+<td>Medical</td>
+<td>Menace</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Night Vision</td>
+<td><em>(Reroll)</em></td>
+<td>Performer</td>
+<td>Protect</td>
+<td>Ride</td>
+<td><em>(Reroll)</em></td>
+<td>Sleight of Hand</td>
+<td><em>(Reroll)</em></td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>Steady Aim</td>
+<td>Stealth</td>
+<td><em>(Reroll)</em></td>
+<td><em>(Reroll)</em></td>
+<td><em>(Reroll)</em></td>
+<td>Monster Slaying</td>
+<td><em>(Reroll)</em></td>
+<td><em>(Reroll)</em></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="en-traits-3" data-anchor="traits-3">Active Traits (41)</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Trait</th>
+<th>Kind</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Acrobatics</strong></td>
+<td>Exemption, Permission</td>
+<td>Ordinary climbing, balancing, and tumbling need no roll; may attempt specialised acrobatic feats. Hard/contested tasks roll <code>DEX</code> or <code>STR</code>.</td>
+</tr>
+<tr>
+<td><strong>Acting</strong></td>
+<td>Permission</td>
+<td>Impersonate roles, disguise behaviour, maintain a false persona. Actively challenged: usually <code>WIL</code>.</td>
+</tr>
+<tr>
+<td><strong>Alert</strong></td>
+<td>Exemption</td>
+<td>Never unaware in an ambush; damage does not bypass HP, and you may declare Evade (<code>DEX</code>). Warning allies on guard lets them Evade too.</td>
+</tr>
+<tr>
+<td><strong>Animal Handling</strong></td>
+<td>Exemption, Permission</td>
+<td>Basic handling/calming/commands (including under fire) for bonded/trained animals need no roll. <strong>Permission:</strong> give advanced/tactical commands (using a trained function, or <code>WIL</code> check if improvised) and train new animal functions during downtime (up to the animal's <code>WIL</code>; see <a href="#companions">Companions &amp; Animals</a>).</td>
+</tr>
+<tr>
+<td><strong>Battle Frenzy</strong></td>
+<td>Option</td>
+<td>Free to enter outside a fight; costs a declaration in one. When taking Wounds, <code>WIL</code> check or enter Frenzy (may skip). While Frenzied: ignore rattled, fear checks, Morale (fight to the death), and pain-only injury effects; heal 1 HP when taking someone out or dealing Wounds. Cannot Evade or declare non-lethal; must attack every exchange (nearest person if no enemy in reach). Calm down: <code>WIL</code> check at exchange start, or an ally's <em>Rally</em> (<em>Leadership</em>) with no roll.</td>
+</tr>
+<tr>
+<td><strong>Blather</strong></td>
+<td>Permission</td>
+<td><code>WIL</code> trick in a fight (holders only): rattles the target; also works on someone not fighting yet (does nothing that exchange). Fails on anyone you have hurt in this fight. Outside a fight: confuse/distract/delay.</td>
+</tr>
+<tr>
+<td><strong>Boating</strong></td>
+<td>Exemption</td>
+<td>Operate ordinary small watercraft without a check in normal conditions.</td>
+</tr>
+<tr>
+<td><strong>Brave</strong></td>
+<td>Exemption</td>
+<td>Ignore ordinary fear (troll's Roar, Swirling Horror, Menace) with no roll. Against supernatural fear (where others are overwhelmed), roll <code>WIL</code>.</td>
+</tr>
+<tr>
+<td><strong>Burglary</strong></td>
+<td>Exemption</td>
+<td>Pick ordinary locks and handle routine breaking-and-entering with tools without a roll (<code>DEX</code> when difficult).</td>
+</tr>
+<tr>
+<td><strong>Bushcraft</strong></td>
+<td>Exemption</td>
+<td>Routine wilderness navigation, tracking, hunting, and fishing without a check.</td>
+</tr>
+<tr>
+<td><strong>Charm</strong></td>
+<td>Permission</td>
+<td>Win people over through friendliness or attraction (<code>WIL</code> when contested).</td>
+</tr>
+<tr>
+<td><strong>Consume Alcohol</strong></td>
+<td>Exemption</td>
+<td>Tolerate substantially more alcohol before impairment (<code>STR</code> when serious).</td>
+</tr>
+<tr>
+<td><strong>Contortionist</strong></td>
+<td>Swap, Exemption</td>
+<td>Break Free rolls <code>DEX</code> instead of <code>STR</code>. Slipping bindings/manacles needs no roll.</td>
+</tr>
+<tr>
+<td><strong>Craft [Trade]</strong></td>
+<td>Exemption</td>
+<td>Perform normal work, making, and repair for the chosen trade given tools, materials, and time.</td>
+</tr>
+<tr>
+<td><strong>Deflect Projectiles</strong></td>
+<td>Swap</td>
+<td>Evade arrows, bolts, or thrown weapons with <code>Melee</code> instead of <code>DEX</code> (needs suitable melee weapon; not vs. firearms).</td>
+</tr>
+<tr>
+<td><strong>Erudite</strong></td>
+<td>Permission</td>
+<td>Broad scholarly learning beyond Career Knowledge.</td>
+</tr>
+<tr>
+<td><strong>Faithful</strong></td>
+<td>Permission</td>
+<td>Genuine religious knowledge and practice; perform rites and observances.</td>
+</tr>
+<tr>
+<td><strong>Fire-eating</strong></td>
+<td>Permission</td>
+<td>Safely perform fire-eating and fire-performance techniques under normal circumstances (<code>DEX</code> if disrupted).</td>
+</tr>
+<tr>
+<td><strong>Fleet-footed</strong></td>
+<td>Exemption, Option</td>
+<td>No roll in ordinary chases/races outside a fight. In a fight, while uncontested, cross <strong>2 steps</strong> of ground instead of 1 and still act.</td>
+</tr>
+<tr>
+<td><strong>Gambling</strong></td>
+<td>Swap</td>
+<td>Use the appropriate Attribute in games of skill rather than pure chance; spot cheating.</td>
+</tr>
+<tr>
+<td><strong>Hardy</strong></td>
+<td>Exemption</td>
+<td>Two tiers: ignore ordinary poison/disease (including wound infection) with no roll; roll <code>STR</code> against strong ones where others automatically succumb.</td>
+</tr>
+<tr>
+<td><strong>Herbalism</strong></td>
+<td>Exemption</td>
+<td>Identify, gather, preserve, and prepare herbs, identify poisons, and prepare antidotes.</td>
+</tr>
+<tr>
+<td><strong>Languages</strong></td>
+<td>Permission</td>
+<td>Know additional specified language(s).</td>
+</tr>
+<tr>
+<td><strong>Leadership</strong></td>
+<td>Option, Permission</td>
+<td><strong>Rally</strong> declaration: every ally who hears you shakes off rattled and calms down from Frenzy with no roll. Outside a fight: hirelings/NPC allies follow orders under fire without a check; rally broken NPC allies.</td>
+</tr>
+<tr>
+<td><strong>Literate</strong></td>
+<td>Permission</td>
+<td>Read and write known languages.</td>
+</tr>
+<tr>
+<td><strong>Medical</strong></td>
+<td>Exemption, Permission</td>
+<td>Stop Heavy bleeding anywhere with no roll (<code>DEX</code> improvised); stop Massive bleeding (<code>DEX</code> + instruments); stabilise internal bleeding (<code>DEX</code>); perform surgery; reveal healing time and internal bleeds on exam; daily care with supplies halves healing time.</td>
+</tr>
+<tr>
+<td><strong>Menace</strong></td>
+<td>Permission</td>
+<td><code>WIL</code> trick in a fight (holders only): rattles the target; wounded NPCs or Grit 1 NPCs break off instead. No effect on monsters unless noted; <em>Brave</em> targets ignore it.</td>
+</tr>
+<tr>
+<td><strong>Monster Slaying</strong></td>
+<td>Permission</td>
+<td>Use tricks (sweep/prone, pin, disarm — and <em>Tackle</em> if held) against <strong>Big or larger</strong> monsters, and lead a Team Trick against them.</td>
+</tr>
+<tr>
+<td><strong>Night Vision</strong></td>
+<td>Exemption</td>
+<td>Dim light never gives Disadvantage (still cannot see in total darkness).</td>
+</tr>
+<tr>
+<td><strong>Performer</strong></td>
+<td>Exemption</td>
+<td>Trained music, storytelling, or stagecraft; ordinary performances need no check.</td>
+</tr>
+<tr>
+<td><strong>Protect</strong></td>
+<td>Option</td>
+<td>Declare Help and still make your own attack or trick.</td>
+</tr>
+<tr>
+<td><strong>Ride</strong></td>
+<td>Exemption</td>
+<td>Ride and control trained mounts without checks in normal circumstances.</td>
+</tr>
+<tr>
+<td><strong>Sleight of Hand</strong></td>
+<td>Permission</td>
+<td><strong>Lift</strong> (<code>DEX</code> trick at Engaged, holders only): take or plant a small carried (not held) object unnoticed. Outside a fight: palm, conceal, steal small objects.</td>
+</tr>
+<tr>
+<td><strong>Stealth</strong></td>
+<td>Exemption</td>
+<td>No roll to sneak past clueless targets; against watchers (<code>DEX</code> vs <code>WIL</code>), conditions never give Disadvantage; may attempt sneaks impossible for others.</td>
+</tr>
+<tr>
+<td><strong>Steady Aim</strong></td>
+<td>Option</td>
+<td>Do not lose Aim when moving or taking damage; aimed shots ignore 1-band beyond-range Disadvantage.</td>
+</tr>
+<tr>
+<td><strong>Streetwise</strong></td>
+<td>Exemption</td>
+<td>Navigate urban informal/criminal networks, gather rumours, locate contacts.</td>
+</tr>
+<tr>
+<td><strong>Strike to Injure</strong></td>
+<td>Option</td>
+<td>When a melee hit causes an Injury, roll location and entry d12s together and choose which is which. If a single hit reaches the heavy-hit threshold <strong>before armour</strong> (<code>3 / 6 / 8 / 11 / 14</code>) and wouldn't cause an Injury, 1 point goes straight to Wounds.</td>
+</tr>
+<tr>
+<td><strong>Strike to Stun</strong></td>
+<td>Option</td>
+<td>If a single hit reaches the heavy-hit threshold <strong>before armour</strong> (<code>3 / 6 / 8 / 11 / 14</code>), the target falls prone; people make a <code>WIL</code> check or are rattled next exchange; <strong>monsters are prone and rattled with no resist roll</strong>.</td>
+</tr>
+<tr>
+<td><strong>Swimming</strong></td>
+<td>Exemption</td>
+<td>Ordinary swimming needs no check.</td>
+</tr>
+<tr>
+<td><strong>Tackle</strong></td>
+<td>Option</td>
+<td>Single declaration (<code>STR</code> or <code>Melee</code>) that closes in and knocks prone (takes Reach marker at Close). Not vs. Big+ monsters.</td>
+</tr>
+<tr>
+<td><strong>Tough</strong></td>
+<td>Exemption</td>
+<td>Ignore the momentary in-fight effect of a Minor Injury (the wound is still recorded).</td>
+</tr>
+</tbody></table></div>
+</article>
+<article class="chapter" data-chapter="companions">
+<h1 id="en-companions" data-anchor="companions">Companions &amp; Animals</h1>
+<h2 id="en-companions-1" data-anchor="companions-1">1. Core Model</h2>
+<p>PC animals and companions are <strong>light NPC actors</strong> on the board. They use the standard B1 NPC and combat rules (same exchange declaration, single d12 roll, Morale, and Reach rules) rather than a separate companion subsystem.</p>
+<ul>
+<li><strong>Size &amp; Max Wounds:</strong> Follow the standard Size scale (<code>Small 3</code>, <code>Medium 6</code>, <code>Big 9</code>).
+</li>
+<li><strong>Grit &amp; Survival:</strong> An animal is <strong>out of the fight</strong> when Wounds reach <strong>Grit</strong>. At <strong>Grit 1</strong> (1 Wound), the animal <strong>flees or backs off</strong> rather than dying automatically—it only dies outright if Wounds reach its <strong>Max Wounds</strong> (e.g., 3 Wounds for Small) or if finished off while helpless. Animals with Grit 3+ roll Injuries as NPCs do.
+</li>
+<li><strong>Morale:</strong> Applies normally to animal companions (ordinary animals bolt when hurt or terrified unless <em>War-trained</em> or steadied with <em>Animal Handling</em>).
+</li>
+<li><strong>Human companions</strong> (e.g., Clueless Noble's Squire / assistant, hirelings) use standard <strong>NPC Tiers</strong> and are directed via <em>Leadership</em> and Morale, not <em>Animal Handling</em>.
+</li></ul>
+<hr>
+<h2 id="en-companions-2" data-anchor="companions-2">2. Small Animals in Combat</h2>
+<p>Small animals (such as the Vermin Snatcher's ferocious small dog) fight with standard B1 rules, with one Size restriction on tricks:</p>
+<ul>
+<li><strong>Team Tricks:</strong> A Small animal may join a <strong>Team Trick</strong> against a <strong>Medium</strong> foe it is already engaged with ("locked in") to grant <strong><code>+1 die</code> only</strong> (within the <code>+3</code> cap). It <strong>cannot</strong> skip a prerequisite rung and <strong>cannot</strong> add an additional effect.
+</li>
+<li><strong>Solo Tricks:</strong> A Small animal may use tricks normally against other <strong>Small</strong> creatures, <strong>cannot</strong> solo-pin or restrain a Medium foe, and <strong>cannot</strong> use tricks against <strong>Big+</strong> monsters (2+ Sizes larger).
+</li>
+<li><strong>Zero-new-rule defensive value:</strong> Even without melee Help (retired in B1), an engaged animal already supports a PC defensively by joining defensive Team Tricks (<code>Prone</code>, <code>Disarm</code>, <code>Distance</code> for <code>+1 die</code>), breaking an enemy's hold with <em>Hold Rescue</em> (any damage before armour breaks a human hold), keeping an enemy contested (preventing free uncontested movement), and forcing target choices.
+</li></ul>
+<hr>
+<h2 id="en-companions-3" data-anchor="companions-3">3. Commands &amp; Training (<em>Animal Handling</em>)</h2>
+<ul>
+<li><strong>Basic commands</strong> (<em>follow, stay, heel, guard, sic/attack an obvious target</em>): Anyone can give basic commands to a bonded or trained animal. Under fire or in danger, a PC <strong>without</strong> <em>Animal Handling</em> rolls <code>WIL</code> (on a fail, the animal acts on instinct or checks Morale). With <em>Animal Handling</em>, routine and combat basic commands need no roll.
+</li>
+<li>**Advanced commands (<em>Animal Handling</em> Permission):** Directing an animal to perform specific tactical or non-basic actions (join a specific Team Trick, fetch a dropped weapon, circle behind, stay silent during an ambush) requires <em>Animal Handling</em> <strong>and</strong> a matching trained function (or a <code>WIL</code> check for an improvised order).
+</li>
+<li><strong>Trained functions &amp; cap:</strong> An animal can know up to <strong><code>WIL</code> trained functions</strong> (e.g., a <code>WIL 3</code> dog knows up to 3). Typical functions: <em>Scent vermin, Track/Scent, Retrieve, Alert/Watch, Guard/Sic, Harass/Sic, Flush game, Stay silent, Perform, Mount, Pack/Haul, War-trained</em>.
+</li>
+<li>**Teaching a new function (<em>Animal Handling</em> Permission):** Requires <em>Animal Handling</em> and downtime daily practice—roughly <strong>1 week</strong> for a standard function, or <strong>several weeks / a month</strong> for <em>War-trained</em> (fights under fire without bolting easily). With <em>Animal Handling</em> and normal time, <strong>no roll</strong> is needed; roll <code>WIL</code> only when rushing training, working with a wild/stubborn beast, or teaching something unusual.
+</li></ul>
+<hr>
+<h2 id="en-companions-4" data-anchor="companions-4">4. Companion Advancement</h2>
+<ol>
+<li><strong>Functions by default:</strong> Animals do not automatically gain PC-like stat growth; they grow through downtime <strong>trained functions</strong> (up to <code>WIL</code>) or by acquiring a tougher animal (e.g., a warhound). Human companions advance via GM/fiction tier bumps (e.g., Rabble → Bandit after surviving real campaigns).
+</li>
+<li class="optional-item"><strong>Optional PC step:</strong> When the GM grants an advancement step, a PC may spend <strong>their own step</strong> on their companion instead:
+<ul>
+<li><code>+1</code> to one companion stat (<code>Melee</code>, <code>STR</code>, <code>DEX</code>, or <code>WIL</code>)
+</li>
+<li><code>+1 Grit</code> (up to the species cap in the table below)
+</li>
+<li><code>+1</code> Companion-friendly Trait (see Section 6)
+</li>
+<li>Follows normal <strong>no-repeat</strong> and <strong>fiction-first</strong> limits (<a href="#careers">Careers &amp; Advancement</a>).
+</li></ul>
+</li></ol>
+<hr>
+<h2 id="en-companions-5" data-anchor="companions-5">5. Common Companions &amp; Animals Reference Table</h2>
+<p><em><code>STR (HP)</code> follows standard NPC rules. Animal prices are setting-dependent.</em></p>
+<div class="table-wrap"><table><thead><tr>
+<th>Companion</th>
+<th>Size (Max Wounds)</th>
+<th>Melee</th>
+<th>STR (HP)</th>
+<th>DEX</th>
+<th>WIL</th>
+<th>Grit (Cap)</th>
+<th>AV</th>
+<th>Attack</th>
+<th>Typical Starting Functions</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Trained pet / Familiar</strong> <em>(cat, crow, ferret, monkey)</em></td>
+<td>Small (3)</td>
+<td>1–2</td>
+<td>1</td>
+<td>5</td>
+<td>2–3</td>
+<td>1 (1)</td>
+<td>0</td>
+<td>Scratch/bite (Close, unarmed)</td>
+<td>1–2 (e.g., <em>Perform</em>, <em>Alert/Watch</em>)</td>
+</tr>
+<tr>
+<td><strong>Ferocious small dog</strong> <em>(Vermin Snatcher)</em></td>
+<td>Small (3)</td>
+<td>3</td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>1 (2)</td>
+<td>0</td>
+<td>Bite (Close, unarmed)</td>
+<td>2 (<em>Scent vermin</em>, <em>Harass/Sic</em>)</td>
+</tr>
+<tr>
+<td><strong>Hunting / Guard dog</strong></td>
+<td>Small (3)</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>2 (3)</td>
+<td>0</td>
+<td>Bite (Close, unarmed)</td>
+<td>2 (<em>Track/Scent</em>, <em>Guard/Alert</em>)</td>
+</tr>
+<tr>
+<td><strong>Warhound / Mastiff</strong></td>
+<td>Medium (6)</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>3 (4)</td>
+<td>0*</td>
+<td>Bite (Close, unarmed)</td>
+<td>2 (<em>War-trained</em>, <em>Guard/Sic</em>)</td>
+</tr>
+<tr>
+<td><strong>Mule / Pack horse</strong></td>
+<td>Big (9)</td>
+<td>2</td>
+<td>6</td>
+<td>3</td>
+<td>3</td>
+<td>2 (2)</td>
+<td>0</td>
+<td>Kick (Close, Crush, unarmed)</td>
+<td>1 (<em>Pack/Haul</em>; flees combat)</td>
+</tr>
+<tr>
+<td><strong>Riding horse</strong></td>
+<td>Big (9)</td>
+<td>3</td>
+<td>6</td>
+<td>4</td>
+<td>2</td>
+<td>2 (3)</td>
+<td>0</td>
+<td>Kick (Close, Crush, unarmed)</td>
+<td>1 (<em>Mount</em>; spooks under fire)</td>
+</tr>
+<tr>
+<td><strong>Warhorse</strong></td>
+<td>Big (9)</td>
+<td>4</td>
+<td>7</td>
+<td>4</td>
+<td>4</td>
+<td>4 (5)</td>
+<td>0*</td>
+<td>Kick/Trample (Close, Crush, unarmed)</td>
+<td>2 (<em>War-trained</em>, <em>Mount</em>)</td>
+</tr>
+<tr>
+<td><strong>Squire / Hireling</strong> <em>(human)</em></td>
+<td>Medium (6)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Standard <strong>NPC Tiers</strong>: <strong>Rabble</strong> (assistant) or <strong>Bandit</strong> (squire). Directed via <em>Leadership</em>/Morale.</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><em>\</em>Warhounds can wear leather barding (<code>AV 1</code>); warhorses can wear barding (<code>AV 1–2</code>).*</p>
+<hr>
+<h2 id="en-companions-6" data-anchor="companions-6">6. Companion-Friendly Traits</h2>
+<p>All drawn from <a href="#traits">Traits</a> (no bespoke animal-only Traits):</p>
+<ul>
+<li><strong>Core Animal Traits (any fitting animal):</strong>
+<ul>
+<li><strong>Alert</strong> — Never unaware in an ambush; barking/warning lets allies Evade too.
+</li>
+<li><strong>Brave</strong> — Ignores ordinary fear (<em>Menace</em>, troll's Roar); rolls <code>WIL</code> vs. supernatural fear.
+</li>
+<li><strong>Fleet-footed</strong> — Crosses 2 steps uncontested and still acts; no roll in ordinary chases.
+</li>
+<li><strong>Hardy</strong> — Ignores ordinary poison/disease/wound infection; rolls <code>STR</code> vs. strong ones.
+</li>
+<li><strong>Night Vision</strong> — Dim light never gives Disadvantage.
+</li>
+<li><strong>Stealth</strong> — No roll vs. clueless targets; no environmental Disadvantage vs. watchers.
+</li>
+<li><strong>Swimming</strong> — Ordinary swimming needs no check.
+</li>
+<li><strong>Tough</strong> — Ignores momentary in-fight effect of a Minor Injury <em>(relevant for Grit 3+ animals)</em>.
+</li></ul>
+</li>
+<li><strong>Situational / Species-Gated Traits:</strong>
+<ul>
+<li><strong>Acrobatics</strong> — Climbing, leaping, balancing with no roll <em>(cats, monkeys, ferrets)</em>.
+</li>
+<li><strong>Battle Frenzy</strong> — Berserk/ferocious beast <em>(terrier, warhound, boar)</em>; a handler with <em>Animal Handling</em> calms it like <em>Leadership</em>'s Rally.
+</li>
+<li><strong>Menace</strong> — Snarling/rearing intimidation <em>(Medium+ intimidating beasts: warhound, warhorse)</em>.
+</li>
+<li><strong>Tackle</strong> — Close in and knock prone in one declaration <em>(Medium+ warhound; not Small dogs)</em>.
+</li>
+<li><strong>Sleight of Hand</strong> — <em>Lift</em> / snatch small carried items <em>(trained monkey or crow)</em>.
+</li></ul>
+</li></ul>
+<p><em>(Human companions may take any normal PC Trait that fits the fiction.)</em></p>
+</article>
+    </div>
+    <div data-lang-pane="ru" id="paneRu">
+<article class="chapter" data-chapter="core">
+<h1 id="ru-core" data-anchor="core">Базовые правила</h1>
+<h2 id="ru-core-1" data-anchor="core-1">1. Основной бросок (d12 с перебором)</h2>
+<p>Бросьте <strong>1d12</strong> против своего значения (<code>Ближний бой (Melee)</code>, <code>Дальний бой (Ranged)</code>, <code>СИЛ (STR)</code>, <code>ЛВК (DEX)</code> или <code>ВОЛ (WIL)</code>):</p>
+<ul>
+<li><strong>Не больше значения = Успех:</strong> ваш результат равен <strong>+выпавшему числу</strong> (положительный).
+</li>
+<li><strong>Больше значения = Провал (Перебор):</strong> ваш результат равен <strong>−(бросок − значение)</strong> (отрицательный). Нуля не бывает.
+<ul>
+<li><em>Пример:</em> при значении 6 выпало 5 → <code>+5</code>. При значении 6 выпало 9 → <code>−3</code>.
+</li></ul>
+</li></ul>
+<h3>Одиночные проверки</h3>
+<ul>
+<li><strong>Успех:</strong> выпало не больше вашего значения.
+</li></ul>
+<h3>Встречные броски</h3>
+<ul>
+<li>Сравните два результата со знаком; <strong>побеждает больший</strong>.
+</li>
+<li><strong>Урон</strong> (при атаке) = результат победителя минус результат проигравшего.
+<ul>
+<li><em>Пример:</em> значение 6, бросок 5 (<code>+5</code>) против значения 6, бросок 7 (<code>−1</code>) → <code>+5 − (−1) = 6</code> урона.
+</li></ul>
+</li></ul>
+<h3>Правило ничьей</h3>
+<ul>
+<li>При точном равенстве результатов между двумя бойцами побеждает тот, у кого <strong>выше значение, по которому делался бросок</strong>; урон равен разнице этих значений.
+</li>
+<li>Если значения тоже равны — <strong>ничего не происходит</strong>.
+</li>
+<li>Кости Преимущества и Помощи не влияют на сравнение значений.
+</li>
+<li>В приёмах сравнивается <strong>заявленная характеристика</strong>.
+</li>
+<li><strong>Не работает против фиксированных целей</strong> (Защита чудовища, укрытие): равенство с фиксированной целью ничего не даёт.
+</li>
+<li>Победа по ничьей считается для переноса успеха. Если щит поглотил разницу до 0 — это <strong>не</strong> ничья.
+</li></ul>
+<hr>
+<h2 id="ru-core-2" data-anchor="core-2">2. Преимущество и Помеха (Advantage &amp; Disadvantage)</h2>
+<ul>
+<li><strong>Преимущество (Advantage):</strong> бросьте +1 дополнительную d12 и оставьте <strong>лучший</strong> результат.
+</li>
+<li><strong>Помеха (Disadvantage):</strong> бросьте +1 дополнительную d12 и оставьте <strong>худший</strong> результат.
+</li>
+<li>Преимущество и Помеха взаимно гасят друг друга 1 к 1 и складываются максимум до <strong>±3</strong> (не более <strong>4 костей</strong>).
+</li>
+<li>Помеха выдаётся редко; Преимущество приходит от обстоятельств, а не от Черт.
+</li></ul>
+<h3>Частые источники Преимущества в бою</h3>
+<ul>
+<li><strong>Дистанция (Reach):</strong> владение маркером Дистанции даёт +1 кость на встречные атаки и подходящие для оружия приёмы (никогда не даёт на Прижатие, Скручивание и одиночные проверки).
+</li>
+<li><strong>Состояние цели:</strong> цели <strong>Сбит с ног (Prone)</strong>, <strong>Прижат (Pinned)</strong> или <strong>Скручен (Restrained)</strong> дают атакующим в ближнем бою +1 кость (учитывается один раз; не действует на выстрелы).
+</li>
+<li><strong>Прицеливание (Aim):</strong> потратьте заявку на прицеливание ради +1 кости на следующий выстрел (теряется при движении, получении урона или смене цели, если нет Черты <em>Твёрдая рука (Steady Aim)</em>).
+</li>
+<li><strong>В упор (Point-blank):</strong> выстрелы на расстоянии <em>Вблизи (Near)</em> (не в Сцепке) получают +1 кость.
+</li>
+<li><strong>Уклонение (Evade):</strong> Уклонение от атак в ближнем бою, выстрелов (если вас не атакуют в ближнем бою) и атак чудовищ получает +1 кость.
+</li>
+<li><strong>Большое чудовище и крупнее:</strong> атаки, приёмы и направленные заклинания против Больших (Big), Огромных (Huge) и Колоссальных (Colossal) существ получают +1 кость (если нет метки <code>рой (swarm)</code> или иного указания; не действует на Высвобождение).
+</li>
+<li><strong>Обстоятельства:</strong> местность, фланги, отвлечение — по решению Мастера.
+</li></ul>
+<p><em>(Численное превосходство <strong>не</strong> даёт Преимущества: лишние атакующие уже получают дополнительные шансы побить единственный бросок защитника.)</em></p>
+<hr>
+<h2 id="ru-core-3" data-anchor="core-3">3. Создание персонажа</h2>
+<ol>
+<li><strong>Характеристики:</strong> бросьте <strong>2 + d4</strong> трижды (каждая 3–6; сумма 9–18) и распределите свободно между <strong>СИЛ (STR)</strong>, <strong>ЛВК (DEX)</strong> и <strong>ВОЛ (WIL)</strong>.
+</li>
+<li><strong>Карьера (Career):</strong> бросьте d66 или выберите Карьеру (см. <a href="#careers">Карьеры и развитие</a>). Она задаёт стартовые <code>Ближний бой (Melee)</code> и <code>Дальний бой (Ranged)</code> (3–6), даёт бесплатную Выучку и очки выбора из бюджета 5.
+</li>
+<li><strong>Бонус за слабый бросок:</strong> если сумма брошенных характеристик (до Карьеры) равна <strong>12 или меньше</strong>, возьмите <strong>1 дополнительную случайную Черту</strong> из таблицы Черт (не из Карьеры).
+</li>
+<li><strong>ОЗ (HP):</strong> <code>Макс. ОЗ = СИЛ</code>.
+<ul>
+<li class="optional-item"><em>Опциональное правило мира:</em> <code>Макс. ОЗ = СИЛ + 2</code> (действует на ИП и НИП, но не на чудовищ).
+</li></ul>
+</li>
+<li><strong>Снаряжение (Trappings):</strong> возьмите стартовое снаряжение своей Карьеры (см. <a href="#equipment">Снаряжение и инвентарь</a>).
+</li></ol>
+<p>Ни один персонаж не начинает с более чем одной характеристикой равной 7, а стартовые <code>Ближний бой</code> и <code>Дальний бой</code> ограничены <strong>6</strong>.</p>
+<hr>
+<h2 id="ru-core-4" data-anchor="core-4">4. ОЗ, Раны и Стойкость (HP, Wounds &amp; Grit)</h2>
+<ul>
+<li><strong>ОЗ (HP)</strong> — запас прочности до Ран. Урон сначала снимает ОЗ; весь урон сверх <code>0 ОЗ</code> превращается в <strong>Раны (Wounds)</strong> (1 к 1).
+</li>
+<li><strong>ИП и именные НИП</strong> выдерживают <strong>6 Ран</strong> и <strong>погибают на 7-й Ране</strong> (<code>Стойкость 7</code>).
+</li>
+<li><strong>Ступени Ран:</strong>
+<ul>
+<li><strong>1–3 Раны:</strong> Лёгкая (Minor)
+</li>
+<li><strong>4–5 Ран:</strong> Серьёзная (Major)
+</li>
+<li><strong>6 Ран:</strong> Тяжёлая (Grim)
+</li>
+<li><strong>7 Ран:</strong> Смерть (Dead)
+</li></ul>
+</li>
+<li>Каждая атака, наносящая Раны, вызывает <strong>одну Травму (Injury)</strong> на достигнутой ступени Ран (см. <a href="#injuries">Травмы</a>).
+</li></ul>
+<hr>
+<h2 id="ru-core-5" data-anchor="core-5">5. Отдых (Rest)</h2>
+<p>Раны держатся весь день и проходят за ночь. Снятие Ран <strong>не</strong> лечит Травмы.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Отдых</th>
+<th>Условия</th>
+<th>Восстановлено ОЗ</th>
+<th>Снято Ран</th>
+<th>Снято Усталости</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Короткий отдых (Short Rest)</strong></td>
+<td>~1 час с едой, водой, теплом и относительной безопасностью (раз в день)</td>
+<td>Половина макс. ОЗ (округляя вверх)</td>
+<td>1 <em>(опциональное жёсткое правило: 0)</em></td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Долгий отдых (Long Rest)</strong></td>
+<td>Полноценный безопасный ночной сон</td>
+<td>Все</td>
+<td>Все</td>
+<td>Все <em>(1 при лишениях)</em></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Лишения (Deprivation):</strong> если за день не было еды, воды или тепла, Долгий отдых снимает лишь <strong>1 Усталость</strong> (вместо всей), а Короткий отдых невозможен.
+</li></ul>
+<hr>
+<h2 id="ru-core-6" data-anchor="core-6">6. Усталость (Fatigue)</h2>
+<ul>
+<li>Каждый жетон <strong>Усталости (Fatigue)</strong> занимает <strong>1 свободный слот инвентаря</strong> (включая руки).
+</li>
+<li><strong>Перегруз (Full pack):</strong> когда все 10 слотов заняты (предметами, Травмами или Усталостью), <strong>ОЗ падают до 0</strong>, не могут подняться выше 0, и вы <strong>не можете бежать</strong>.
+</li>
+<li>Если вы должны получить Усталость (или слот Травмы), а свободных слотов нет: <strong>бросьте предмет</strong> (или 1 штуку из стопки) <strong>либо получите 1 Рану</strong> (без Травмы).
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Источник</th>
+<th>Усталость</th>
+</tr></thead><tbody>
+<tr>
+<td>День без еды</td>
+<td>1</td>
+</tr>
+<tr>
+<td>День без воды (полдня в жару)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Ночь без сна (без Долгого отдыха)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Холодная/сырая ночь без укрытия и огня</td>
+<td>Проверка СИЛ или 1</td>
+</tr>
+<tr>
+<td>Форсированный марш / переноска груза весь день</td>
+<td>Проверка СИЛ или 1</td>
+</tr>
+<tr>
+<td>Тяжёлое усилие (плавание в доспехе, долгое лазанье/бег, тащить тело)</td>
+<td>Проверка СИЛ или 1</td>
+</tr>
+<tr>
+<td>Страх и напряжение без отдыха (осада, долгая вахта)</td>
+<td>Проверка ВОЛ или 1</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="ru-core-7" data-anchor="core-7">7. Яды и болезни (Poison &amp; Disease)</h2>
+<ul>
+<li><strong>Выносливый (Hardy — Черта):</strong> двухуровневая защита. Против обычных ядов и болезней проверка не нужна. Против сильных (где остальные поражаются автоматически) — проверка <code>СИЛ</code>.
+</li>
+<li><strong>Яд:</strong> описывается одной строкой: способ попадания (клинок, еда/питьё, газ), проверка (обычно <code>СИЛ</code>), эффект при провале (Усталость, ОЗ/Раны со временем — никогда не Травма — Ошеломление или Без сознания) и время действия. <em>Травничество (Herbalism)</em> определяет яды и готовит противоядия; <em>Медицина (Medical)</em> лечит пострадавшего.
+</li>
+<li><strong>Болезнь:</strong> суточный счётчик. При заражении — проверка <code>СИЛ</code> (без проверки, если сильная и нет <em>Выносливого</em>). Каждое утро проверка <code>СИЛ</code>: провал добавляет 1 Усталость, которую не снимает отдых, пока вы больны. Болезнь проходит после нужного числа успехов (например, лихорадка — 3). Ежедневный уход с <em>Медициной</em> даёт Преимущество на утреннюю проверку. Убивает через переполнение Усталостью.
+</li>
+<li><strong>Заражение раны (Infection):</strong> вызывается предсмертными Травмами и открытыми переломами. Проверка <code>СИЛ</code> каждое утро со следующего дня до излечения или 3 успехов; чистый ежедневный уход с <em>Медициной</em> даёт Преимущество.
+</li></ul>
+</article>
+<article class="chapter" data-chapter="combat">
+<h1 id="ru-combat" data-anchor="combat">Боевые правила</h1>
+<h2 id="ru-combat-1" data-anchor="combat-1">1. Обмен (The Exchange)</h2>
+<p>Обмен — один одновременный раунд боя. Каждый заявляет одно действие, бросает одну d12, и все результаты применяются вместе.</p>
+<ol>
+<li><strong>Обстановка и объявление:</strong> Мастер объявляет, с кем сходится каждый НИП (и d6-атаки чудовищ), не раскрывая скрытых намерений (например, удар или подсечка). Скрытые враги остаются скрытыми.
+</li>
+<li><strong>Заявка (Declare):</strong> игроки открыто объявляют <strong>характеристику</strong> броска (<code>Ближний бой (Melee)</code>, <code>Дальний бой (Ranged)</code>, <code>СИЛ (STR)</code>, <code>ЛВК (DEX)</code>, <code>ВОЛ (WIL)</code>), <strong>действие/эффект</strong> и <strong>цель</strong> (если применимо). Состояния и Преимущество фиксируются в момент заявки.
+<ul>
+<li><em>Правило характеристики:</em> боец бросает <strong>именно ту характеристику, которую заявил</strong> (приём можно заявить через <code>Ближний бой</code> или подходящую характеристику — бросается выбранное).
+</li></ul>
+</li>
+<li><strong>Бросок (Roll):</strong> каждый бросает 1d12 против заявленного значения (см. <a href="#core">Базовые правила</a>).
+</li>
+<li><strong>Сравнение (Compare):</strong> единственный бросок каждого бойца сравнивается с каждым противником, нацелившимся на него.
+<ul>
+<li><strong>Перенос успеха (Fallback):</strong> если боец атаковал цель B и не побил её, но <em>побил</em> нападавшего на него A, он применяет своё действие к A. Если два побитых нападавших дали равную разницу, удар получает тот, у кого выше значение (при равенстве выбирает Мастер).
+</li></ul>
+</li>
+<li><strong>Применение (Apply):</strong> урон, состояния и перемещение применяются одновременно. Урон, полученный в обмене, никогда не отменяет действие, заявленное в том же обмене; его останавливает только проигрыш в сравнении против цели (или нападавшего).
+</li>
+<li><strong>Описание (Narrate):</strong> обмен описывается целиком, когда все эффекты уже применены.
+</li></ol>
+<hr>
+<h2 id="ru-combat-2" data-anchor="combat-2">2. Цели, которые не защищаются</h2>
+<p>Единый механизм для ближнего боя и выстрелов по цели, которая против вас не защищается (она не делает броска):</p>
+<ul>
+<li><strong>Занят (Busy)</strong> (стреляет, целится, перезаряжает, колдует, роется в рюкзаке, Угроза/Забалтывание, открытое действие): бросайте не больше <strong>значения + 3</strong>; при успехе нанесите <strong>весь ваш бросок в ОЗ</strong> (броня работает).
+<ul>
+<li class="optional-item"><em>Опциональное правило мира:</em> <strong>значение + 4</strong> вместо +3.
+</li>
+<li><em>Исключения:</em> боец, стреляющий из Оружия ближнего боя (Sidearm) со Щитом (или пистолетом в левой руке), не считается занятым против прикрытых нападавших. Боец, дерущийся в ближнем бою <em>с кем-то другим</em>, <strong>не</strong> занят — он защищается от всех своим единственным броском.
+</li></ul>
+</li>
+<li><strong>Врасплох (Unaware)</strong> (засада): бросайте не больше <strong>значения + 2</strong>; при успехе нанесите <strong>весь ваш бросок прямо в Раны</strong> (броня работает). Действует и в ближнем бою, и для выстрелов.
+</li>
+<li><strong>Беспомощен (Helpless)</strong> (без сознания, связан, скручен): <strong>без броска</strong>; нанесите <strong>полное значение Ближнего боя прямо в Раны</strong> (или добейте по повествованию). Колющий урон (Pierce) в ближнем бою игнорирует броню против беспомощных, сбитых с ног, прижатых и скрученных целей.
+<ul>
+<li><strong>Скрученный (Restrained)</strong> считается беспомощным для всех, <strong>кроме удерживающего</strong> (Удержание против Высвобождения остаётся встречным броском).
+</li></ul>
+</li></ul>
+<hr>
+<h2 id="ru-combat-3" data-anchor="combat-3">3. Уклонение, мелкие действия и подбор оружия</h2>
+<ul>
+<li><strong>Уклонение (Evade)</strong> бросает <code>ЛВК (DEX)</code> <strong>с Преимуществом</strong> (против атак ближнего боя, атак чудовищ или выстрелов, если в этом обмене вас никто не атакует в ближнем бою). Урона не наносит.
+</li>
+<li><strong>Щиты не поглощают урон у Уклоняющегося</strong> (либо принимаете на щит, либо уходите с линии удара).
+</li>
+<li><strong>Мелкое действие (Minor action):</strong> к Уклонению можно добавить одно мелкое физическое действие (достать/убрать предмет под рукой, подобрать выроненное оружие, сместиться). Оно срабатывает <strong>только если вы выиграли все сравнения</strong> против себя (если никто не мешает — бросок не нужен).
+</li>
+<li><strong>Подбор выроненного оружия:</strong>
+<ul>
+<li><strong>Никто не в сцепке с вами:</strong> полностью бесплатно (без заявки; можно сразу атаковать).
+</li>
+<li><strong>Кто-то в сцепке с вами:</strong> стоит заявки на Уклонение с подбором как мелким действием.
+</li>
+<li><strong>Исключение (Крюк / Hook):</strong> щит, вырванный Крюком топора, никогда не подбирается бесплатно — вернуть его всегда стоит две заявки (Движение, затем Подбор).
+</li></ul>
+</li>
+<li><strong>Открытое действие (Open action):</strong> небоевое действие без броска оставляет вас <strong>занятым</strong> (<code>значение + 3</code> в ОЗ); заявляйте Уклонение, если хотите защищаться.
+</li></ul>
+<hr>
+<h2 id="ru-combat-4" data-anchor="combat-4">4. Движение и зоны расстояния</h2>
+<p><strong>Зоны расстояния:</strong> <code>Сцепка (Engaged)</code> → <code>Вблизи (Near)</code> (несколько шагов) → <code>Вдали (Far)</code> (через двор/зал) → <code>Далеко (Distant)</code> (дальний выстрел).</p>
+<ul>
+<li><strong>Бесплатно:</strong> перестроение внутри сцепки или переключение на другого врага, до которого вы уже достаёте (начинает новую пару: Дистанция сбрасывается, удержания спадают).
+</li>
+<li><strong>Стоит заявки:</strong> смена зоны расстояния, выход из сцепки или преодоление заметного расстояния — <strong>если вам мешают</strong>.
+</li>
+<li><strong>Беспрепятственное движение:</strong> если ни один враг не объявил сцепку с вами (и не целится в вас выстрелом), вы можете пройти <strong>1 зону</strong> (2 зоны с Чертой <em>Быстроногий (Fleet-footed)</em>) и действовать как обычно.
+</li></ul>
+<hr>
+<h2 id="ru-combat-5" data-anchor="combat-5">5. Дистанция оружия (Reach)</h2>
+<p>Оружие имеет Дистанцию: <code>Ближняя (Close)</code> (кинжал/нож, кастет), <code>Средняя (Medium)</code> (меч, топор, булава, рапира, одноручное копьё/посох) или <code>Длинная (Long)</code> (двуручное копьё/посох, двуручный меч, полэкс). Без оружия <strong>Дистанции нет</strong> (любой вооружённый противник держит маркер против безоружного).</p>
+<ul>
+<li><strong>Маркер Дистанции (Reach marker):</strong> между двумя бойцами с разной Дистанцией более длинное оружие начинает с маркером (одинаковая Дистанция = маркера нет).
+</li>
+<li><strong>Бонус:</strong> +1 кость (в пределах лимита +3) на встречные атаки и подходящие для оружия приёмы (никогда не на Прижатие, Скручивание и одиночные проверки).
+</li>
+<li><strong>Перехват маркера:</strong> только через приём <strong>Дистанция (Distance)</strong> (<code>Сблизиться (Close in)</code> / <code>Отогнать (Keep away)</code>), стоящий заявки. Победа переводит маркер к вам; обычные атаки маркер не двигают.
+</li>
+<li><strong>Рапира (<code>Длинный клинок / Long blade</code>):</strong> держит маркер против Ближнего и Среднего оружия, но не против Длинного.
+</li>
+<li><strong>Меч (<code>Полумеч / Half-sword</code>, с Выучкой):</strong> на Ближней дистанции сражается как Ближнее оружие (снимает маркер Ближнего оружия).
+</li>
+<li><strong>В меньшинстве:</strong> Дистанция защитника работает, только если он держит маркер против <em>каждого</em> нападавшего на него; каждый нападавший применяет свою Дистанцию к своему броску.
+</li></ul>
+<hr>
+<h2 id="ru-combat-6" data-anchor="combat-6">6. Броня, щиты и типы урона</h2>
+<h3>Щиты — Поглощение (Shield Soak)</h3>
+<ul>
+<li>Вычитайте <strong>ПЩ (SV)</strong> (<strong>Баклер 1</strong>, <strong>Щит 2</strong>) из выигрышной разницы каждого прикрытого нападавшего <strong>до брони</strong>.
+</li>
+<li>Типы урона (Дробящий, Брешь для укола, Огнестрельное) <strong>не</strong> обходят поглощение щитом.
+</li>
+<li>Работает автоматически на любой заявке, <strong>кроме Уклонения (Evade)</strong>; требует активного владельца (не прижат, не скручен, не беспомощен и не врасплох).
+</li>
+<li><strong>Прикрытие:</strong> Баклер прикрывает от 1 нападавшего в ближнем бою (от выстрелов — 0). Щит прикрывает от нападавших спереди и от прикрытых выстрелов (поглощает 2 от выстрелов, складывается с укрытием местности). Ни один не работает против автоматических атак чудовищ.
+</li>
+<li><strong>Против приёмов:</strong> приём против бойца со щитом должен победить с разницей <strong>больше ПЩ</strong> (приём Дистанции игнорирует щиты).
+</li>
+<li><strong>Свойство Выучки «Щиты» (Trained Shields):</strong> когда щит поглощает <em>всю</em> разницу нападавшего (разница ≤ ПЩ), и вы <strong>не заняты и не ошеломлены</strong>:
+<ul>
+<li><strong>Баклер (Buckler):</strong> обезоруживает нападавшего.
+</li>
+<li><strong>Щит (Shield):</strong> вы забираете маркер Дистанции (не против чудовищ). Также даёт <em>Оглушение (Stun)</em> при ударе щитом (приём Сбит с ног).
+</li></ul>
+</li>
+<li><strong>Кинжал во второй руке (Выучка «Клинки» / Blades):</strong> кинжал/нож во второй руке (без щита, без двуручного оружия, не заявленное оружие) поглощает <strong>1</strong> против вашей названной цели в ближнем бою (от выстрелов — 0; обезоруживания Баклера не даёт).
+</li></ul>
+<h3>Броня (ЗБ + поправка по месту попадания)</h3>
+<ol>
+<li><strong>В ОЗ:</strong> уменьшите урон (после поглощения щитом) на <strong>ЗБ корпуса (Body AV)</strong> (минимум 0), затем вычтите из ОЗ.
+</li>
+<li><strong>В Раны:</strong> только если урон доходит до <strong>Ран</strong>, бросьте Место попадания (<strong>1d12</strong>: <code>1–3</code> Ноги, <code>4–6</code> Руки, <code>7–10</code> Корпус, <code>11–12</code> Голова).
+<ul>
+<li>Если ЗБ этого места <strong>ниже</strong>, чем ЗБ корпуса — <strong>прибавьте</strong> разницу к Ранам.
+</li>
+<li>Если ЗБ этого места <strong>выше</strong>, чем ЗБ корпуса — <strong>вычтите</strong> разницу (минимум <strong>1 Рана</strong>).
+</li>
+<li>Бросьте Травму по этому месту попадания.
+</li></ul>
+</li></ol>
+<h3>Типы урона (действуют и для ОЗ, и для Ран)</h3>
+<ul>
+<li><strong>Рубящий (Slash):</strong> <code>+1</code> урона против <strong>ЗБ 0</strong>.
+</li>
+<li><strong>Дробящий (Crush):</strong> ЗБ цели считается <strong>не выше 2</strong> (эффективен против лат).
+</li>
+<li><strong>Колющий — Брешь для укола (Pierce gap):</strong> если урон <strong>после поглощения щитом</strong> (включая Тяжесть) равен <strong>5+</strong> (<strong>4+</strong> для двуручного Копья с Выучкой), <strong>ЗБ 2 или меньше</strong> (ткань, кольчуга) игнорируется. На латы (ЗБ 3+) не влияет. Против беспомощных/сбитых с ног/прижатых/скрученных целей в ближнем бою Колющий урон игнорирует броню полностью.
+</li>
+<li><strong>Мощный (Powerful — арбалет):</strong> ЗБ считается <strong>не выше 2</strong> (как Дробящий).
+</li>
+<li><strong>Огнестрельное (Firearm — пистолет, мушкет):</strong> полностью игнорирует броню.
+</li>
+<li>Оружие с несколькими типами использует лучший (Полэкс требует Выучки <em>Древковое</em> для <em>Универсального наконечника</em>; без Выучки — только Рубящий).
+</li></ul>
+<h3>Пороги тяжёлого удара (до брони, одинаково для ближнего боя и выстрелов)</h3>
+<p>Используются для Черт <em>Оглушающий удар (Strike to Stun)</em> и <em>Калечащий удар (Strike to Injure)</em>:</p>
+<ul>
+<li><strong>Малый (Small):</strong> 3 · <strong>Средний (Medium):</strong> 6 · <strong>Большой (Big):</strong> 8 · <strong>Огромный (Huge):</strong> 11 · <strong>Колоссальный (Colossal):</strong> 14
+</li></ul>
+<hr>
+<h2 id="ru-combat-7" data-anchor="combat-7">7. Дальний бой (Ranged Combat)</h2>
+<ul>
+<li><strong>Зоны дальности:</strong> <code>Ближняя (Short)</code> = Вблизи, <code>Средняя (Medium)</code> = Вдали, <code>Дальняя (Long)</code> = Далеко. Стрельба на 1 зону дальше даёт Помеху.
+</li>
+<li><strong>Против Уклоняющегося:</strong> цель бросает <code>ЛВК (DEX)</code> с Преимуществом (если её не атакуют в ближнем бою); провал считается за <code>0</code>. Стрелок бросает не больше <code>Дальнего боя</code> и попадает, если его успех выше результата цели.
+</li>
+<li><strong>Против Укрытия / Сцепки:</strong> стрелок должен преуспеть <strong>и превысить</strong> лучшее значение укрытия цели (укрытия <strong>не</strong> складываются):
+<ul>
+<li class="optional-item"><strong>В сцепке ближнего боя:</strong> <code>+1</code> (<em>опциональное правило:</em> <code>+2</code>). Нет штрафа сцепки при выстреле по врагу, с которым в сцепке вы сами.
+</li>
+<li><strong>Частичное укрытие (местность):</strong> <code>+2</code>.
+</li>
+<li><strong>Полное укрытие:</strong> нельзя выбрать целью.
+</li></ul>
+</li>
+<li><strong>Против незащищающейся цели:</strong> успех не больше <code>Дальнего боя</code> попадает.
+</li>
+<li><strong>Урон:</strong> всегда <strong>полный бросок стрелка + Тяжесть N</strong> (не разница), затем поглощение щитом (2 для Щита, 0 для Баклера), затем броня.
+</li>
+<li><strong>Брешь для укола в дальнем бою:</strong> открывается при <strong>5+</strong> по <code>бросок + Тяжесть</code> (после поглощения щитом), игнорируя ЗБ ≤ 2.
+</li>
+<li><strong>Перезарядка N (Reload N):</strong> потратьте N заявок на перезарядку (вы заняты). Только <code>Оружие ближнего боя (Sidearm)</code> (Пистолет) может стрелять в сцепке.
+</li>
+<li><strong>Медленное (Slow — луки без Выучки):</strong> равносильно Перезарядке 1 (первый выстрел в бою подготовки не требует).
+</li></ul>
+<hr>
+<h2 id="ru-combat-8" data-anchor="combat-8">8. Приёмы, состояния и командная работа (Tricks &amp; Teamwork)</h2>
+<p>Приём нацелен на состояние вместо урона (бинарно: победа отменяет действие цели против вас и накладывает состояние).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Ступень / Приём</th>
+<th>Предусловие</th>
+<th>Характеристика</th>
+<th>Эффект</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Дистанция (Distance)</strong> (<code>Сблизиться</code> / <code>Отогнать</code>)</td>
+<td>Нет</td>
+<td><code>ЛВК</code> или <code>Ближний бой</code></td>
+<td>Переводит маркер Дистанции к вам.</td>
+</tr>
+<tr>
+<td><strong>Сбит с ног (Prone)</strong> (подсечка/толчок)</td>
+<td>Нет</td>
+<td><code>СИЛ</code> или <code>Ближний бой</code></td>
+<td>Цель падает (атакующие в ближнем бою получают Преимущество). Встать бесплатно, если выиграли обмен или никто не действует против вас.</td>
+</tr>
+<tr>
+<td><strong>Прижат (Pinned)</strong></td>
+<td>Сбит с ног, Ближняя</td>
+<td><code>СИЛ</code> или <code>Ближний бой</code></td>
+<td>Цель удерживается; атакующие в ближнем бою получают Преимущество; может атаковать (оставаясь прижатой) или Высвобождаться.</td>
+</tr>
+<tr>
+<td><strong>Скручен (Restrained)</strong></td>
+<td>Прижат</td>
+<td><code>СИЛ</code> или <code>Ближний бой</code></td>
+<td>Цель не может атаковать (только Высвобождение); <strong>беспомощна</strong> для всех, кроме удерживающего.</td>
+</tr>
+<tr>
+<td><strong>Обезоружить (Disarm)</strong></td>
+<td>Сцепка</td>
+<td><code>ЛВК</code> или <code>Ближний бой</code></td>
+<td>Цель роняет оружие на землю (0 слотов до подбора). С <em>Крюком (Hook)</em> (топор с Выучкой) можно вместо этого вырвать щит.</td>
+</tr>
+<tr>
+<td><strong>Угроза / Забалтывание (Menace / Blather)</strong></td>
+<td>Черта</td>
+<td><code>ВОЛ</code></td>
+<td>Цель <strong>ошеломлена (Rattled)</strong> (заявленное действие в следующем обмене не срабатывает, но бросок защищает). Угроза обращает в бегство раненых НИП и НИП со Стойкостью 1; Забалтывание не работает на тех, кому вы уже нанесли урон в этом бою.</td>
+</tr>
+</tbody></table></div>
+<h3>Удержание и Высвобождение (Holds &amp; Break Free)</h3>
+<ul>
+<li><strong>Высвобождение (Break Free)</strong> бросает <code>СИЛ</code> (или <code>ЛВК</code> с Чертой <em>Гуттаперчевый (Contortionist)</em>) против броска главного удерживающего (или фиксированной <code>Мощи (Might)</code> чудовища). Победа снимает удержание (цель остаётся сбитой с ног).
+</li>
+<li><strong>Помощники:</strong> союзники, активно удерживающие или атакующие удерживаемую цель Ближним оружием / без оружия, добавляют <code>+1</code> кость удерживающему. Замах Средним/Длинным оружием или бой с другим врагом сбрасывает удержание.
+</li>
+<li><strong>Срыв удержания (Hold rescue):</strong> любой урон главному удерживающему (до брони) от кого-то <em>кроме удерживаемой цели</em>, либо сбивание удерживающего с ног / ошеломление срывает удержание в конце обмена. <em>(Большие и более крупные чудовища роняют хватку только от Ран, сбивания с ног или ошеломления.)</em>
+</li></ul>
+<h3>Командные приёмы (Team Tricks)</h3>
+<ul>
+<li>Несколько союзников, заявивших один и тот же приём против одной цели, автоматически образуют <strong>команду</strong>.
+</li>
+<li>Ведёт и делает бросок тот, чья <strong>заявленная характеристика выше</strong>.
+</li>
+<li>Каждый дополнительный участник пропускает <strong>1 недостающую ступень предусловия</strong> (по лестнице) И выбирает либо <strong>+1 кость</strong> (лимит +3), <strong>либо +1 дополнительный эффект</strong> (все эффекты срабатывают от одной победы). Команда, дошедшая до Скручивания, также забирает оружие цели.
+</li></ul>
+<hr>
+<h2 id="ru-combat-9" data-anchor="combat-9">9. Засада, скрытность и несмертельный бой</h2>
+<ul>
+<li><strong>Подготовленная засада:</strong> без броска; не подозревающие цели застигнуты врасплох.
+</li>
+<li><strong>Скрытность (Sneaking):</strong> без Черты <em>Скрытность (Stealth)</em> бросайте <code>ЛВК</code> (одиночная против беспечных; встречная против <code>ВОЛ</code> наблюдателя, ничья/двойной провал = заметили). <em>Скрытность</em> убирает бросок против беспечных и игнорирует Помехи от среды против наблюдателей.
+</li>
+<li><strong>Бдительный (Alert — Черта):</strong> никогда не бывает врасплох; может Уклоняться от засад и предупреждать союзников.
+</li>
+<li><strong>Несмертельный удар (Non-lethal):</strong> свободная заявка (без Черты; невозможна в Боевом неистовстве). Наносит оглушающий урон только в ОЗ (никогда не в Раны/Травмы); на 0 ОЗ цель теряет сознание. Не обходит ОЗ против целей врасплох.
+</li></ul>
+</article>
+<article class="chapter" data-chapter="injuries">
+<h1 id="ru-injuries" data-anchor="injuries">Травмы (Injuries)</h1>
+<h2 id="ru-injuries-1" data-anchor="injuries-1">1. Когда происходит Травма</h2>
+<ul>
+<li>Каждая атака, наносящая <strong>Раны (Wounds)</strong> (урон сверх <code>0 ОЗ</code> или прямо в Раны), вызывает <strong>ровно одну Травму</strong>, определяемую по <strong>новому суммарному числу Ран</strong> персонажа.
+</li>
+<li>Удар, нанёсший сразу несколько Ран, даёт одну Травму по достигнутой ступени, а не несколько Травм.
+</li></ul>
+<h3>Ступени Ран</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Раны</th>
+<th>Ступень</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1–3</strong></td>
+<td>Лёгкая (Minor)</td>
+</tr>
+<tr>
+<td><strong>4–5</strong></td>
+<td>Серьёзная (Major)</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>Тяжёлая (Grim)</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td>Смерть (Dead)</td>
+</tr>
+</tbody></table></div>
+<h3>Место попадания (1d12)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>d12</th>
+<th>Место</th>
+</tr></thead><tbody>
+<tr>
+<td><code>1–3</code></td>
+<td>Ноги (Legs)</td>
+</tr>
+<tr>
+<td><code>4–6</code></td>
+<td>Руки (Arms)</td>
+</tr>
+<tr>
+<td><code>7–10</code></td>
+<td>Корпус (Body)</td>
+</tr>
+<tr>
+<td><code>11–12</code></td>
+<td>Голова (Head)</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Бросьте <code>1d12</code> на <strong>Место попадания</strong> и <code>1d12</code> (1–6) на <strong>строку</strong> таблицы Травм по типу урона (<code>Рубящий</code>, <code>Дробящий</code>, <code>Колющий</code>), месту и ступени.
+</li>
+<li><strong>Калечащий удар (Strike to Injure — Черта):</strong> бросайте обе d12 (место и строку) вместе и выбирайте, какая за что отвечает. Если одиночный удар достигает порога тяжёлого удара до брони и не нанёс бы Травму, 1 единица урона проходит прямо в Раны.
+</li></ul>
+<hr>
+<h2 id="ru-injuries-2" data-anchor="injuries-2">2. Мгновенные эффекты</h2>
+<p>Если Травма указывает проверку — пострадавший бросает сопротивление; если эффект автоматический — он срабатывает сразу.</p>
+<ul>
+<li><em>Стойкий (Tough)</em> игнорирует мгновенный эффект <strong>Лёгкой (Minor)</strong> Травмы.
+</li>
+<li><em>Боевое неистовство (Battle Frenzy)</em> игнорирует <strong>Боль (Pain)</strong>.
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Эффект</th>
+<th>Проверка</th>
+<th>При провале</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Выронить (Drop)</strong></td>
+<td><code>СИЛ</code></td>
+<td>Выронить предмет из этой руки</td>
+</tr>
+<tr>
+<td><strong>Падение (Fall)</strong></td>
+<td><code>ЛВК</code></td>
+<td>Упасть (Сбит с ног)</td>
+</tr>
+<tr>
+<td><strong>Боль (Pain)</strong> (рвота, крик, сгибается пополам)</td>
+<td><code>ВОЛ</code></td>
+<td>Ошеломлён (Rattled)</td>
+</tr>
+<tr>
+<td><strong>Сбито дыхание (Winded)</strong></td>
+<td><code>СИЛ</code></td>
+<td>Ошеломлён (Rattled)</td>
+</tr>
+<tr>
+<td><strong>Пошатнулся (Stagger)</strong></td>
+<td><code>ЛВК</code></td>
+<td>Потерять маркер Дистанции в пользу этого врага</td>
+</tr>
+<tr>
+<td><strong>Кровь в глазах (Blood in the eyes)</strong></td>
+<td>Нет</td>
+<td>Помеха на атаки и приёмы, пока не протрёте глаза (Уклонение и протирание — обычно; протирание стоит заявки)</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="ru-injuries-3" data-anchor="injuries-3">3. Без сознания (Unconscious)</h2>
+<ul>
+<li>Персонаж без сознания ничего не заявляет и считается <strong>беспомощным</strong> (атаки в ближнем бою наносят полное значение <code>Ближнего боя</code> прямо в Раны).
+</li>
+<li><strong>Ниже Тяжёлой ступени (Grim):</strong> приходит в себя, когда союзник приводит в чувство (заявка) или при успешной проверке <code>ВОЛ</code> в начале обмена.
+</li>
+<li><strong>На Тяжёлой ступени (Grim):</strong> остаётся без сознания до оказания помощи или конца боя.
+</li></ul>
+<hr>
+<h2 id="ru-injuries-4" data-anchor="injuries-4">4. Кровотечение (Bleeding)</h2>
+<ul>
+<li>Добавляет <strong>+1 Рану</strong> за каждый интервал, пока не остановлено (мимо ОЗ, без Травмы, снимается Долгим отдыхом; 7-я Рана убивает).
+</li>
+<li>Тикает только <strong>самое сильное</strong> кровотечение. Первый тик происходит через один полный интервал <em>после</em> Травмы (Массивное кровотечение из 1-го обмена тикает в конце 2-го, давая лекарю 1 попытку).
+</li>
+<li>Остановка занимает 1 заявку в бою (~1 минуту вне боя). Можно перевязать себя самому, кроме Массивного кровотечения.
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Скорость</th>
+<th>+1 Рана</th>
+<th>Без Медицины</th>
+<th>С Медициной (Medical)</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Слабое (Light)</strong></td>
+<td>Раз в час нагрузки; останавливается после Короткого отдыха</td>
+<td>Перевязать тканью (без броска)</td>
+<td>Без броска</td>
+</tr>
+<tr>
+<td><strong>Сильное (Heavy)</strong></td>
+<td>Раз в минуту (~10 обменов)</td>
+<td>Проверка <code>ЛВК</code>, только конечности (жгут)</td>
+<td>Без броска с припасами (<code>ЛВК</code> подручными средствами)</td>
+</tr>
+<tr>
+<td><strong>Массивное (Massive)</strong></td>
+<td>Каждый обмен</td>
+<td>Невозможно</td>
+<td>Проверка <code>ЛВК</code> с подходящими инструментами</td>
+</tr>
+<tr>
+<td><strong>Внутреннее (Internal)</strong> (Слабое или Сильное)</td>
+<td>По своей скорости</td>
+<td>Невозможно</td>
+<td>Сильное: <code>ЛВК</code> снижает до Слабого. Слабое: только операция (само не проходит, в покое не тикает)</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Осмотр:</strong> стоит 1 заявку в бою (~1 минуту вне боя). <em>Медицина (Medical)</em> раскрывает точный срок заживления и наличие внутреннего кровотечения.
+</li></ul>
+<hr>
+<h2 id="ru-injuries-5" data-anchor="injuries-5">5. Заживление и слоты инвентаря</h2>
+<ul>
+<li><strong>Заживающие Травмы</strong> занимают <strong>1 слот инвентаря</strong> до исцеления (<strong>предсмертные</strong> Тяжёлые Травмы занимают <strong>2 слота</strong> и заживают <code>6 + d6 недель</code>).
+</li>
+<li><strong>Травмы рук</strong> занимают слот соответствующей руки.
+</li>
+<li><strong>Постоянные Травмы:</strong> на Серьёзной ступени дают только ограничение; на Тяжёлой занимают <strong>1 слот навсегда</strong>.
+</li>
+<li>Ежедневный уход носителя <em>Медицины (Medical)</em> с припасами <strong>сокращает срок заживления вдвое</strong> (округляя вверх).
+</li></ul>
+<div class="table-wrap"><table><thead><tr>
+<th>Ступень</th>
+<th>Рубящий (Slash)</th>
+<th>Колющий (Pierce)</th>
+<th>Дробящий (Crush)</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Лёгкая (Minor)</strong></td>
+<td>d3 дней</td>
+<td>d3 дней</td>
+<td>3 + d4 дней</td>
+</tr>
+<tr>
+<td><strong>Серьёзная (Major)</strong></td>
+<td>d2 недель</td>
+<td>1 + d2 недель</td>
+<td>2 + d4 недель</td>
+</tr>
+<tr>
+<td><strong>Тяжёлая (Grim)</strong></td>
+<td>2 + d2 недель</td>
+<td>3 + d3 недель</td>
+<td>6 + d6 недель</td>
+</tr>
+</tbody></table></div>
+<p><em>(Предсмертные Травмы и открытые переломы также несут риск <strong>Заражения раны</strong>; см. <a href="#core">Базовые правила</a>.)</em></p>
+</article>
+<article class="chapter" data-chapter="equipment">
+<h1 id="ru-equipment" data-anchor="equipment">Снаряжение, выучка и инвентарь</h1>
+<h2 id="ru-equipment-1" data-anchor="equipment-1">1. Оружие ближнего боя и щиты</h2>
+<p>Ни одно оружие не даёт бонуса к броску. Единственный числовой бонус оружия — <strong>Тяжесть N (Heavy N)</strong> (<code>+N</code> к урону при попадании).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Оружие</th>
+<th>Дистанция</th>
+<th>Руки</th>
+<th>Слоты (в ножнах)</th>
+<th>Тип</th>
+<th>Класс Выучки</th>
+<th>Базовые свойства</th>
+<th>Свойство Выучки</th>
+</tr></thead><tbody>
+<tr>
+<td>Без оружия (Unarmed)</td>
+<td>Нет</td>
+<td>—</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>Никогда не держит маркер Дистанции</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Кастет (Knuckle-dusters)</td>
+<td>Ближняя</td>
+<td>1</td>
+<td>0</td>
+<td>Дробящий</td>
+<td>—</td>
+<td>Считается оружием, Скрытное, Дешёвое</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Кинжал / нож (Dagger / Knife)</td>
+<td>Ближняя</td>
+<td>1</td>
+<td>1</td>
+<td>Рубящий / Колющий</td>
+<td>— <em>(Клинки для второй руки)</em></td>
+<td>Скрытное</td>
+<td>Кинжал во второй руке (поглощает 1 против названной цели)</td>
+</tr>
+<tr>
+<td>Дубина (Club)</td>
+<td>Средняя</td>
+<td>1</td>
+<td>1</td>
+<td>Дробящий</td>
+<td>—</td>
+<td>Дешёвое</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Посох (Quarterstaff)</td>
+<td>Длинная (2Р) / Средняя (1Р)</td>
+<td>1 или 2</td>
+<td>2 (Гром.)</td>
+<td>Дробящий</td>
+<td>—</td>
+<td>Дешёвое, Громоздкое</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Меч (Sword)</td>
+<td>Средняя</td>
+<td>1</td>
+<td>1</td>
+<td>Рубящий / Колющий</td>
+<td>Клинки (Blades)</td>
+<td>—</td>
+<td><strong>Полумеч (Half-sword):</strong> на Ближней дистанции как Ближнее оружие</td>
+</tr>
+<tr>
+<td>Рапира (Rapier)</td>
+<td>Средняя</td>
+<td>1</td>
+<td>1</td>
+<td>Колющий</td>
+<td>Клинки (Blades)</td>
+<td>Длинный клинок (держит Дистанцию против Ближнего и Среднего)</td>
+<td><strong>Фехтование (Fencing):</strong> против ЗБ 0 Колющий получает +1 как Рубящий</td>
+</tr>
+<tr>
+<td>Двуручный меч (Greatsword)</td>
+<td>Длинная</td>
+<td>2</td>
+<td>2 (Гром.)</td>
+<td>Рубящий / Колющий</td>
+<td>Клинки (Blades)</td>
+<td>Громоздкое</td>
+<td><strong>Мордхау (Mordhau):</strong> победный приём Сбит с ног также ошеломляет</td>
+</tr>
+<tr>
+<td>Топор (Axe)</td>
+<td>Средняя</td>
+<td>1</td>
+<td>1</td>
+<td>Рубящий</td>
+<td>Тяжёлое (Heavy)</td>
+<td>—</td>
+<td><strong>Крюк (Hook):</strong> Обезоруживание может вырвать щит (2 заявки на возврат)</td>
+</tr>
+<tr>
+<td>Булава / боевой молот (Mace / Warhammer)</td>
+<td>Средняя</td>
+<td>1</td>
+<td>1</td>
+<td>Дробящий</td>
+<td>Тяжёлое (Heavy)</td>
+<td>—</td>
+<td><strong>Оглушение (Stun):</strong> победный приём Сбит с ног также ошеломляет</td>
+</tr>
+<tr>
+<td>Кувалда / двуручный молот (Maul)</td>
+<td>Средняя</td>
+<td>2</td>
+<td>2 (Гром.)</td>
+<td>Дробящий</td>
+<td>Тяжёлое (Heavy)</td>
+<td>Тяжесть 1, Громоздкое</td>
+<td><strong>Опрокидывание (Knockdown):</strong> можно сбить с ног вместо урона</td>
+</tr>
+<tr>
+<td>Копьё (Spear)</td>
+<td>Длинная (2Р) / Средняя (1Р)</td>
+<td>1 или 2</td>
+<td>2 (Гром.)</td>
+<td>Колющий</td>
+<td>Древковое (Polearms)</td>
+<td>Громоздкое</td>
+<td><strong>Двуручный хват:</strong> 2Р Брешь для укола открывается с 4+ (ЗБ ≤ 2)</td>
+</tr>
+<tr>
+<td>Полэкс / алебарда (Poleaxe / Halberd)</td>
+<td>Длинная</td>
+<td>2</td>
+<td>2 (Гром.)</td>
+<td>Руб. / Дроб. / Кол.</td>
+<td>Древковое (Polearms)</td>
+<td>Громоздкое (без Выучки: только Рубящий)</td>
+<td><strong>Универсальный наконечник:</strong> выбор типа урона после попадания</td>
+</tr>
+<tr>
+<td>Баклер (Buckler)</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>—</td>
+<td>Щиты (Shields)</td>
+<td>ПЩ 1 в ближнем бою (1 враг); 0 от выстрелов</td>
+<td><strong>Обезоруживание</strong> при полностью поглощённой атаке/приёме/удержании</td>
+</tr>
+<tr>
+<td>Щит (Shield)</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>—</td>
+<td>Щиты (Shields)</td>
+<td>ПЩ 2 в ближнем бою (спереди) и от выстрелов</td>
+<td><strong>Забрать маркер Дистанции</strong> при полном поглощении (не против чудовищ); <strong>Оглушение</strong> при ударе щитом</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="ru-equipment-2" data-anchor="equipment-2">2. Дальнобойное оружие</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Оружие</th>
+<th>Базовая дальность</th>
+<th>Дальность с Выучкой</th>
+<th>Руки</th>
+<th>Слоты</th>
+<th>Тип</th>
+<th>Перезарядка (база / Выучка)</th>
+<th>Класс Выучки</th>
+<th>Базовые свойства</th>
+<th>Свойство Выучки</th>
+</tr></thead><tbody>
+<tr>
+<td>Метательный нож (Thrown knife)</td>
+<td>Ближняя</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>Колющий</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Метательный топор (Thrown axe)</td>
+<td>Ближняя</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>Рубящий</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Праща (Sling)</td>
+<td>Ближняя</td>
+<td>Средняя</td>
+<td>1</td>
+<td>1</td>
+<td>Дробящий</td>
+<td>—</td>
+<td>Пращи (Slings)</td>
+<td>Дешёвое</td>
+<td>Дальность Средняя</td>
+</tr>
+<tr>
+<td>Лук (Bow)</td>
+<td>Средняя</td>
+<td>Дальняя</td>
+<td>2</td>
+<td>1</td>
+<td>Колющий</td>
+<td>Медл. / —</td>
+<td>Луки (Bows)</td>
+<td>Медленное (Slow)</td>
+<td>Дальность Дальняя, не Медленное</td>
+</tr>
+<tr>
+<td>Боевой лук (War bow)</td>
+<td>Ближняя</td>
+<td>Дальняя</td>
+<td>2</td>
+<td>2 (Гром.)</td>
+<td>Колющий</td>
+<td>Медл. / —</td>
+<td>Луки (Bows)</td>
+<td>Медленное, Громоздкое</td>
+<td>Дальность Дальняя, не Медленное, <strong>Тяжесть 1</strong></td>
+</tr>
+<tr>
+<td>Арбалет (Crossbow)</td>
+<td>Дальняя</td>
+<td>—</td>
+<td>2</td>
+<td>2 (Гром.)</td>
+<td>Колющий</td>
+<td>1</td>
+<td>—</td>
+<td>Тяжесть 2, Мощный, Громоздкое</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Пистолет (Pistol)</td>
+<td>Средняя</td>
+<td>—</td>
+<td>1</td>
+<td>1</td>
+<td>Колющий</td>
+<td>3 / 2</td>
+<td>Огнестрельное*</td>
+<td>Огнестрел, Для ближнего боя (Sidearm), Тяжесть 3, Шум и дым</td>
+<td>Перезарядка 2</td>
+</tr>
+<tr>
+<td>Мушкет (Musket)</td>
+<td>Дальняя</td>
+<td>—</td>
+<td>2</td>
+<td>2 (Гром.)</td>
+<td>Колющий</td>
+<td>3 / 2</td>
+<td>Огнестрельное*</td>
+<td>Огнестрел, Тяжесть 4, Шум и дым, Громоздкое</td>
+<td>Перезарядка 2</td>
+</tr>
+<tr>
+<td>Мушкетон (Blunderbuss)</td>
+<td>Ближняя</td>
+<td>—</td>
+<td>2</td>
+<td>1</td>
+<td>Колющий</td>
+<td>3 / 2</td>
+<td>Огнестрельное*</td>
+<td>Разлёт (до 3 целей), Тяжесть 1, Шум и дым</td>
+<td>Перезарядка 2</td>
+</tr>
+</tbody></table></div>
+<p><em>\</em>Огнестрельное оружие действует только в мирах с включённой опцией огнестрела.*</p>
+<hr>
+<h2 id="ru-equipment-3" data-anchor="equipment-3">3. Выучка (Weapon Training)</h2>
+<ul>
+<li><strong>7 классов:</strong> Клинки (<code>blades</code>), Тяжёлое (<code>heavy</code>), Древковое (<code>polearms</code>), Щиты (<code>shields</code>), Луки (<code>bows</code>), Пращи (<code>slings</code>), Огнестрельное (<code>firearms</code>).
+</li>
+<li>Выучка также может относиться к <strong>одному виду оружия</strong> (<code>axe</code>, <code>maul</code>, <code>bow</code>, <code>war-bow</code>), выданному Карьерой.
+</li>
+<li><strong>Без Выучки</strong> нет числовых штрафов и нет Помехи — вы просто не получаете <strong>Свойство Выучки</strong> оружия (и сохраняете базовые свойства вроде Медленного или Перезарядки 3).
+</li>
+<li><strong>Источники Выучки:</strong> бесплатно из столбца <code>Выучка</code> вашей Карьеры или покупка класса за шаг развития (вместо Черты, с наставником в повествовании).
+</li>
+<li><strong>Выучка «Щиты»</strong> срабатывает при полностью поглощённой атаке, приёме или удержании <strong>только если владелец не занят и не ошеломлён</strong> (само поглощение работает и в этих состояниях, но не при Уклонении, прижатии, скручивании, беспомощности или врасплох).
+</li>
+<li><strong>Кинжал во второй руке</strong> требует Выучки «Клинки», кинжал/нож <strong>в руке</strong>, отсутствие щита и двуручного оружия, и чтобы кинжал не был заявленным оружием.
+</li></ul>
+<hr>
+<h2 id="ru-equipment-4" data-anchor="equipment-4">4. Броня (Armour)</h2>
+<p>Части доспеха на тело суммарно занимают <strong>не более 4 слотов</strong>; любой шлем добавляет <strong>+1 слот</strong>. Металлическая броня даёт Помеху на Скрытность и плавание.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Часть доспеха</th>
+<th>ЗБ (AV)</th>
+<th>Прикрытие</th>
+<th>Слоты</th>
+<th>Металл?</th>
+</tr></thead><tbody>
+<tr>
+<td>Стёганая куртка (Padded jack)</td>
+<td>1</td>
+<td>Корпус</td>
+<td>1</td>
+<td>Нет</td>
+</tr>
+<tr>
+<td>Гамбезон (Gambeson)</td>
+<td>1</td>
+<td>Корпус, Руки</td>
+<td>1</td>
+<td>Нет</td>
+</tr>
+<tr>
+<td>Кольчужная рубаха (Mail shirt)</td>
+<td>2</td>
+<td>Корпус, Руки</td>
+<td>2</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Хауберк (Hauberk)</td>
+<td>2</td>
+<td>Корпус, Руки, Ноги</td>
+<td>2</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Бригантина / кираса (Brigandine / breastplate)</td>
+<td>3</td>
+<td>Корпус</td>
+<td>2</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Латные наручи (Plate arms)</td>
+<td>3</td>
+<td>Руки</td>
+<td>1</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Латные поножи (Plate legs)</td>
+<td>3</td>
+<td>Ноги</td>
+<td>1</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Полный латный доспех (Full harness)</td>
+<td>4</td>
+<td>Всё тело</td>
+<td>4</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Открытый шлем (Open helmet)</td>
+<td>2</td>
+<td>Голова</td>
+<td>1</td>
+<td>Нет</td>
+</tr>
+<tr>
+<td>Закрытый шлем (Closed helmet)</td>
+<td>3</td>
+<td>Голова</td>
+<td>1</td>
+<td>Нет</td>
+</tr>
+<tr>
+<td>Большой шлем (Great helm)</td>
+<td>4</td>
+<td>Голова</td>
+<td>1</td>
+<td>Нет</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="ru-equipment-5" data-anchor="equipment-5">5. Инвентарь и стопки (10 слотов)</h2>
+<ul>
+<li><strong>Всего 10 слотов:</strong> <strong>2 руки + 8 носимых</strong> для всех (не зависит от СИЛ).
+</li>
+<li><strong>1 слот:</strong> одноручное оружие, щит, колчан или сумка с болтами/пулями (стрелы поштучно не считаются), 1 дневной рацион, бурдюк, фонарь, 3 факела, верёвка, набор инструментов, спальник, гримуар, обычный Лук.
+</li>
+<li><strong>Громоздкое (Bulky — 2 слота):</strong> двуручное оружие, древковое, Копьё, Посох, Арбалет, Мушкет, Боевой лук, палатка, бочонок. В обеих руках занимает руки; при переноске занимает <strong>2 носимых слота</strong>. <em>(Копьё и Посох можно держать 1Р или 2Р.)</em>
+</li>
+<li><strong>Мелкие предметы (0 слотов):</strong> засапожный нож, кольцо, письмо, огниво, кошель, монеты, кастет. Мастер может выделить 1 слот под кучу мелочей.
+</li>
+<li><strong>Стопки (только снаряжение):</strong> оружие, щиты и броня не складываются в стопки. Для снаряжения: факелы 3/слот, книги 4/слот, рационы 1/слот, мелочь 0.
+</li>
+<li><strong>Под рукой / на поясе (At hand):</strong> до <strong>2 носимых слотов</strong> (не броня). Достать или убрать предмет под рукой — мелкое действие; доставать предмет из рюкзака стоит полной заявки (вы заняты).
+</li>
+<li><strong>Усталость и Травмы:</strong> каждая Усталость занимает 1 слот; заживающая Травма — 1 слот (предсмертная — 2; Травма руки занимает эту руку); постоянная Тяжёлая Травма занимает 1 слот навсегда.
+</li>
+<li><strong>Перегруз (Full pack):</strong> все 10 слотов заняты (предметами, Травмами или Усталостью) → <strong>ОЗ падают до 0</strong>, не могут подняться выше 0, <strong>нельзя бежать</strong>. Если нужен слот, а свободных нет: <strong>бросьте предмет</strong> (или 1 штуку из стопки; надетую броню сбросить нельзя) <strong>либо получите 1 Рану</strong> (без Травмы).
+</li>
+<li><strong>Выроненное оружие:</strong> лежит на земле (0 слотов), пока его не подберут.
+</li></ul>
+</article>
+<article class="chapter" data-chapter="careers">
+<h1 id="ru-careers" data-anchor="careers">Карьеры и развитие (Careers &amp; Advancement)</h1>
+<h2 id="ru-careers-1" data-anchor="careers-1">1. Пакеты Карьер (уровни 3–6, бюджет 5)</h2>
+<p>Карьера напрямую задаёт стартовые <strong>Ближний бой (Melee)</strong> и <strong>Дальний бой (Ranged)</strong> (значения 3–6), даёт бесплатную <strong>Выучку (Training)</strong>, <strong>Знания Карьеры</strong> и <strong>Снаряжение (Trappings)</strong>, а также <strong>очки выбора</strong> из бюджета <strong>5</strong>:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Позиция</th>
+<th>Стоимость</th>
+<th>Ограничение при создании</th>
+</tr></thead><tbody>
+<tr>
+<td>Уровень Ближнего / Дальнего боя выше 3</td>
+<td>1 за шаг (4 = 1, 5 = 2, 6 = 3)</td>
+<td>Не выше <strong>6</strong></td>
+</tr>
+<tr>
+<td>Фиксированная Черта</td>
+<td>Медицина = 1, Колдовство = 2</td>
+<td>Фиксированно</td>
+</tr>
+<tr>
+<td><code>+1</code> к одной из указанных характеристик</td>
+<td>1</td>
+<td>Один раз</td>
+</tr>
+<tr>
+<td>Черта из списка Карьеры</td>
+<td>1</td>
+<td>По одному разу каждая</td>
+</tr>
+<tr>
+<td>Дополнительные <code>+1 Ближний бой</code> или <code>+1 Дальний бой</code></td>
+<td>1</td>
+<td>Один раз всего (Ближний <em>или</em> Дальний), макс. 6</td>
+</tr>
+<tr>
+<td>Выучка оружия (столбец <code>Выучка</code>)</td>
+<td><strong>Бесплатно</strong></td>
+<td>Даётся Карьерой</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="ru-careers-2" data-anchor="careers-2">2. Развитие (Advancement)</h2>
+<p>Развитие привязано к истории. Когда Мастер выдаёт шаг развития, каждый ИП выбирает <strong>один</strong> вариант:</p>
+<ul>
+<li><code>+1 СИЛ</code>, <code>+1 ЛВК</code> или <code>+1 ВОЛ</code> (каждая характеристика — отдельный вариант; <code>+1 СИЛ</code> также добавляет <code>+1</code> текущее ОЗ)
+</li>
+<li><code>+1 Ближний бой</code> или <code>+1 Дальний бой</code> (после создания потолка нет; 6 — только стартовый предел)
+</li>
+<li><code>+1 Черта</code> <strong>или</strong> новый <strong>класс Выучки оружия</strong> (требует наставника в повествовании; одиночное оружие даётся только Карьерами)
+</li>
+<li><code>+1 известное заклинание</code> (для носителей магических Черт)
+</li></ul>
+<p><strong>Ограничения:</strong></p>
+<ol>
+<li><strong>Без повторов:</strong> нельзя брать один и тот же вариант два шага подряд.
+</li>
+<li><strong>Сначала повествование:</strong> каждый шаг требует наставника, практики или реального применения со времени прошлого шага.
+</li>
+<li><strong>Новые знания Карьеры:</strong> приходят прямо из повествования (Мастер дописывает их на лист после реального времени в ремесле; шаг развития на это не тратится).
+</li></ol>
+<hr>
+<h2 id="ru-careers-3" data-anchor="careers-3">3. 36 Карьер (d66)</h2>
+<p><em>Выучка <code>*</code> — только если в мире включено огнестрельное оружие; <code>(иначе лук)</code> действует, когда огнестрела нет.</em></p>
+<div class="table-wrap"><table><thead><tr>
+<th>d66</th>
+<th>Карьера (Career)</th>
+<th>Ближний</th>
+<th>Дальний</th>
+<th>Фикс.</th>
+<th>Очков</th>
+<th>Характеристика</th>
+<th>Черты (Traits)</th>
+<th>Выучка</th>
+</tr></thead><tbody>
+<tr>
+<td>11</td>
+<td>Уличная крыса (Street Rat)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>ЛВК или ВОЛ</td>
+<td>Alert, Sleight of Hand, Stealth</td>
+<td>пращи</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Бурлак / лодочник (Bargee)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>СИЛ или ЛВК</td>
+<td>Boating, Swimming, Bushcraft</td>
+<td>–</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Голодный художник (Starving Artist)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ЛВК или ВОЛ</td>
+<td>Craft [Artwork], Literate, Charm</td>
+<td>–</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Лесник (Forester)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>СИЛ или ЛВК</td>
+<td>Bushcraft, Acrobatics, Craft [Woodwork]</td>
+<td>топор, лук</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Расхититель могил (Graverobber)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>СИЛ или ЛВК</td>
+<td>Stealth, Burglary, Hardy</td>
+<td>–</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Солдат (Soldier)</td>
+<td>6</td>
+<td>4</td>
+<td>–</td>
+<td>1</td>
+<td>СИЛ</td>
+<td>Brave, Leadership</td>
+<td>клинки, древковое, щиты, боевой лук, огнестрел*</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Чернорабочий (Labourer)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>СИЛ</td>
+<td>Craft [Trade], Hardy, Consume Alcohol</td>
+<td>топор, кувалда</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Сводник / содержательница (Bawd)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ или ЛВК</td>
+<td>Streetwise, Blather, Charm</td>
+<td>–</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Тюремщик (Gaoler)</td>
+<td>5</td>
+<td>3</td>
+<td>–</td>
+<td>3</td>
+<td>СИЛ</td>
+<td>Alert, Strike to Stun, Menace</td>
+<td>тяжёлое</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Морской волк (Old Salt)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>СИЛ или ЛВК</td>
+<td>Boating, Swimming, Gambling</td>
+<td>клинки</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Вор (Thief)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>ЛВК или ВОЛ</td>
+<td>Burglary, Sleight of Hand, Stealth</td>
+<td>–</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Шарлатан (Charlatan)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ или ЛВК</td>
+<td>Blather, Acting, Sleight of Hand</td>
+<td>–</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Бунтующий крестьянин (Revolting Peasant)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>СИЛ или ВОЛ</td>
+<td>Animal Handling, Craft [Trade], Hardy</td>
+<td>древковое, пращи</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Послушник (Initiate)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ</td>
+<td>Faithful, Literate, Erudite</td>
+<td>–</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Кучер (Coach Driver)</td>
+<td>4</td>
+<td>4</td>
+<td>–</td>
+<td>3</td>
+<td>СИЛ или ЛВК</td>
+<td>Animal Handling, Streetwise, Ride</td>
+<td>огнестрел*</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Разбойник (Outlaw)</td>
+<td>5</td>
+<td>5</td>
+<td>–</td>
+<td>1</td>
+<td>ЛВК</td>
+<td>Stealth, Strike to Stun, Menace</td>
+<td>клинки, лук</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Охотник за головами (Bounty Hunter)</td>
+<td>5</td>
+<td>4</td>
+<td>–</td>
+<td>2</td>
+<td>СИЛ или ЛВК</td>
+<td>Bushcraft, Stealth, Literate</td>
+<td>клинки, огнестрел* (иначе лук)</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Алхимик (Alchemist)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ или ЛВК</td>
+<td>Erudite, Blather, Literate</td>
+<td>–</td>
+</tr>
+<tr>
+<td>41</td>
+<td>Верный слуга (Loyal Servant)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ЛВК или ВОЛ</td>
+<td>Animal Handling, Craft [Cooking], Alert</td>
+<td>–</td>
+</tr>
+<tr>
+<td>42</td>
+<td>Охотник (Hunter)</td>
+<td>3</td>
+<td>6</td>
+<td>–</td>
+<td>2</td>
+<td>ЛВК</td>
+<td>Bushcraft, Stealth, Animal Handling</td>
+<td>лук</td>
+</tr>
+<tr>
+<td>43</td>
+<td>Бродячий артист (Entertainer)</td>
+<td>3</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>ЛВК</td>
+<td>Acrobatics, Performer, Animal Handling</td>
+<td>–</td>
+</tr>
+<tr>
+<td>44</td>
+<td>Истребитель (Slayer)</td>
+<td>6</td>
+<td>3</td>
+<td>–</td>
+<td>2</td>
+<td>СИЛ или ВОЛ</td>
+<td>Alert, Brave, Monster Slaying</td>
+<td>тяжёлое, древковое</td>
+</tr>
+<tr>
+<td>45</td>
+<td>Цирюльник-лекарь (Barber-Surgeon)</td>
+<td>3</td>
+<td>3</td>
+<td>Medical</td>
+<td>4</td>
+<td>ЛВК или ВОЛ</td>
+<td>Herbalism, Literate, Strike to Injure</td>
+<td>–</td>
+</tr>
+<tr>
+<td>46</td>
+<td>Картёжник (Gambler)</td>
+<td>3</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>ЛВК или ВОЛ</td>
+<td>Gambling, Sleight of Hand, Alert</td>
+<td>–</td>
+</tr>
+<tr>
+<td>51</td>
+<td>Крысолов (Vermin Snatcher)</td>
+<td>5</td>
+<td>3</td>
+<td>–</td>
+<td>3</td>
+<td>СИЛ или ЛВК</td>
+<td>Animal Handling, Herbalism, Hardy</td>
+<td>–</td>
+</tr>
+<tr>
+<td>52</td>
+<td>Ведьма (Witch)</td>
+<td>3</td>
+<td>3</td>
+<td>Witchcraft</td>
+<td>3</td>
+<td>ВОЛ</td>
+<td>Herbalism</td>
+<td>–</td>
+</tr>
+<tr>
+<td>53</td>
+<td>Студент (Student)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ или ЛВК</td>
+<td>Literate, Blather, Erudite</td>
+<td>–</td>
+</tr>
+<tr>
+<td>54</td>
+<td>Бродячий торговец (Itinerant Peddler)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ или СИЛ</td>
+<td>Bargaining, Streetwise, Animal Handling</td>
+<td>–</td>
+</tr>
+<tr>
+<td>55</td>
+<td>Дуэлянт (Duelist)</td>
+<td>6</td>
+<td>3</td>
+<td>–</td>
+<td>2</td>
+<td>ЛВК</td>
+<td>Menace, Blather, Alert</td>
+<td>клинки, щиты</td>
+</tr>
+<tr>
+<td>56</td>
+<td>Инженер (Engineer)</td>
+<td>3</td>
+<td>4</td>
+<td>–</td>
+<td>4</td>
+<td>ВОЛ или ЛВК</td>
+<td>Literate, Erudite, Craft [Mechanisms]</td>
+<td>огнестрел*</td>
+</tr>
+<tr>
+<td>61</td>
+<td>Контрабандист (Smuggler)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>ЛВК или СИЛ</td>
+<td>Stealth, Boating, Streetwise</td>
+<td>клинки, огнестрел*</td>
+</tr>
+<tr>
+<td>62</td>
+<td>Судебный пристав (Bum-Bailiff)</td>
+<td>5</td>
+<td>3</td>
+<td>–</td>
+<td>3</td>
+<td>СИЛ или ВОЛ</td>
+<td>Literate, Menace, Streetwise</td>
+<td>тяжёлое</td>
+</tr>
+<tr>
+<td>63</td>
+<td>Смутьян (Rabble Rouser)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ</td>
+<td>Leadership, Literate, Blather</td>
+<td>–</td>
+</tr>
+<tr>
+<td>64</td>
+<td>Аптекарь (Apothecary)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ЛВК или ВОЛ</td>
+<td>Herbalism, Medical, Literate</td>
+<td>–</td>
+</tr>
+<tr>
+<td>65</td>
+<td>Агент (Agent)</td>
+<td>3</td>
+<td>3</td>
+<td>–</td>
+<td>5</td>
+<td>ВОЛ или ЛВК</td>
+<td>Acting, Literate, Charm</td>
+<td>–</td>
+</tr>
+<tr>
+<td>66</td>
+<td>Невежественный дворянин (Clueless Noble)</td>
+<td>4</td>
+<td>3</td>
+<td>–</td>
+<td>4</td>
+<td>ВОЛ или СИЛ</td>
+<td>Ride, Literate, Languages</td>
+<td>клинки</td>
+</tr>
+</tbody></table></div>
+</article>
+<article class="chapter" data-chapter="traits">
+<h1 id="ru-traits" data-anchor="traits">Черты (Traits)</h1>
+<h2 id="ru-traits-1" data-anchor="traits-1">Принцип</h2>
+<p><strong>Ни одна Черта не добавляет костей, Преимущества или числовых бонусов к боевому броску.</strong> Каждая Черта относится к одному или нескольким из четырёх типов:</p>
+<ul>
+<li><strong>Допуск (Permission):</strong> позволяет делать то, что другие вообще не могут.
+</li>
+<li><strong>Освобождение (Exemption):</strong> убирает бросок там, где другим он нужен (кроме действительно сложных или встречных задач).
+</li>
+<li><strong>Вариант (Option):</strong> добавляет новый выбор внутри обмена.
+</li>
+<li><strong>Подмена (Swap):</strong> позволяет бросать другую характеристику.
+</li></ul>
+<p>Вне боя любой может попытаться сделать то, что покрывает Черта (с броском там, где обладателю он не нужен). В бою специальные приёмы (<em>Угроза</em>, <em>Забалтывание</em>, <em>Ловкость рук</em>) доступны только обладателям Черты.</p>
+<hr>
+<h2 id="ru-traits-2" data-anchor="traits-2">Таблица случайных Черт (d6 / d8)</h2>
+<p>Бросьте <code>1d6</code> (строка) и <code>1d8</code> (столбец). Если выпало <strong><em>(Переброс)</em></strong> — бросьте снова.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>d6 / d8</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Акробатика (Acrobatics)</td>
+<td>Актёрство (Acting)</td>
+<td>Бдительный (Alert)</td>
+<td><em>(Переброс)</em></td>
+<td>Обращение с животными (Animal Handling)</td>
+<td><em>(Переброс)</em></td>
+<td>Боевое неистовство (Battle Frenzy)</td>
+<td>Забалтывание (Blather)</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Лодочник (Boating)</td>
+<td>Храбрый (Brave)</td>
+<td>Взлом (Burglary)</td>
+<td>Следопытство (Bushcraft)</td>
+<td>Обаяние (Charm)</td>
+<td>Стойкий к выпивке (Consume Alcohol)</td>
+<td>Гуттаперчевый (Contortionist)</td>
+<td>Ремесло (Craft)</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><em>(Переброс)</em></td>
+<td>Эрудит (Erudite)</td>
+<td>Верующий (Faithful)</td>
+<td>Глотатель огня (Fire-eating)</td>
+<td>Быстроногий (Fleet-footed)</td>
+<td>Азартные игры (Gambling)</td>
+<td>Выносливый (Hardy)</td>
+<td>Травничество (Herbalism)</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>Языки (Languages)</td>
+<td>Лидерство (Leadership)</td>
+<td>Грамотный (Literate)</td>
+<td><em>(Переброс)</em></td>
+<td><em>(Переброс)</em></td>
+<td><em>(Переброс)</em></td>
+<td>Медицина (Medical)</td>
+<td>Угроза (Menace)</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Ночное зрение (Night Vision)</td>
+<td><em>(Переброс)</em></td>
+<td>Артист (Performer)</td>
+<td>Защита (Protect)</td>
+<td>Верховая езда (Ride)</td>
+<td><em>(Переброс)</em></td>
+<td>Ловкость рук (Sleight of Hand)</td>
+<td><em>(Переброс)</em></td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>Твёрдая рука (Steady Aim)</td>
+<td>Скрытность (Stealth)</td>
+<td><em>(Переброс)</em></td>
+<td><em>(Переброс)</em></td>
+<td><em>(Переброс)</em></td>
+<td>Охотник на чудовищ (Monster Slaying)</td>
+<td><em>(Переброс)</em></td>
+<td><em>(Переброс)</em></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="ru-traits-3" data-anchor="traits-3">Активные Черты (41)</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Черта (Trait)</th>
+<th>Тип</th>
+<th>Описание</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Акробатика (Acrobatics)</strong></td>
+<td>Освобождение, Допуск</td>
+<td>Обычное лазанье, равновесие и кувырки без броска; можно пытаться выполнять сложные акробатические трюки. Сложные/встречные задачи — <code>ЛВК</code> или <code>СИЛ</code>.</td>
+</tr>
+<tr>
+<td><strong>Актёрство (Acting)</strong></td>
+<td>Допуск</td>
+<td>Входить в роль, маскировать поведение, поддерживать легенду. При активной проверке — обычно <code>ВОЛ</code>.</td>
+</tr>
+<tr>
+<td><strong>Бдительный (Alert)</strong></td>
+<td>Освобождение</td>
+<td>Никогда не бывает врасплох в засаде; урон не обходит ОЗ, можно заявить Уклонение (<code>ЛВК</code>). Предупредив союзников на страже, даёте им тоже Уклониться.</td>
+</tr>
+<tr>
+<td><strong>Обращение с животными (Animal Handling)</strong></td>
+<td>Освобождение, Допуск</td>
+<td>Базовые команды и успокоение (включая под огнём) для приручённых/обученных животных без броска. <strong>Допуск:</strong> отдавать сложные/тактические команды (через обученную команду, или проверка <code>ВОЛ</code> при импровизации) и обучать новым командам в простое (до <code>ВОЛ</code> животного; см. <a href="#companions">Спутники и животные</a>).</td>
+</tr>
+<tr>
+<td><strong>Боевое неистовство (Battle Frenzy)</strong></td>
+<td>Вариант</td>
+<td>Вне боя вход бесплатен; в бою стоит заявки. При получении Ран — проверка <code>ВОЛ</code> или вход в Неистовство (можно отказаться). В Неистовстве: игнорируете Ошеломление, страх, Боевой дух (бьётесь до смерти) и болевые эффекты травм; восстанавливаете 1 ОЗ, выводя кого-то из боя или нанося Раны. Нельзя Уклоняться и бить несмертельно; обязаны атаковать каждый обмен (ближайшего человека, если врагов нет в досягаемости). Успокоиться: проверка <code>ВОЛ</code> в начале обмена или <em>Сплачивание</em> (<em>Лидерство</em>) союзника без броска.</td>
+</tr>
+<tr>
+<td><strong>Забалтывание (Blather)</strong></td>
+<td>Допуск</td>
+<td>Приём по <code>ВОЛ</code> в бою (только для обладателей): ошеломляет цель; действует и на тех, кто ещё не дерётся (ничего не делает в этом обмене). Не действует на тех, кого вы уже ранили в этом бою. Вне боя: сбить с толку, отвлечь, задержать.</td>
+</tr>
+<tr>
+<td><strong>Лодочник (Boating)</strong></td>
+<td>Освобождение</td>
+<td>Управление обычными малыми судами без проверки в нормальных условиях.</td>
+</tr>
+<tr>
+<td><strong>Храбрый (Brave)</strong></td>
+<td>Освобождение</td>
+<td>Игнорируете обычный страх (рёв тролля, Угроза) без броска. Против сверхъестественного страха (где другие сломлены) — проверка <code>ВОЛ</code>.</td>
+</tr>
+<tr>
+<td><strong>Взлом (Burglary)</strong></td>
+<td>Освобождение</td>
+<td>Вскрытие обычных замков и простое проникновение с инструментами без броска (<code>ЛВК</code> в сложных случаях).</td>
+</tr>
+<tr>
+<td><strong>Следопытство (Bushcraft)</strong></td>
+<td>Освобождение</td>
+<td>Обычное ориентирование в дикой природе, выслеживание, охота и рыбалка без проверки.</td>
+</tr>
+<tr>
+<td><strong>Обаяние (Charm)</strong></td>
+<td>Допуск</td>
+<td>Располагать к себе дружелюбием или привлекательностью (<code>ВОЛ</code> при встречной проверке).</td>
+</tr>
+<tr>
+<td><strong>Стойкий к выпивке (Consume Alcohol)</strong></td>
+<td>Освобождение</td>
+<td>Выдерживаете заметно больше алкоголя до опьянения (<code>СИЛ</code> в серьёзных случаях).</td>
+</tr>
+<tr>
+<td><strong>Гуттаперчевый (Contortionist)</strong></td>
+<td>Подмена, Освобождение</td>
+<td>Высвобождение бросается по <code>ЛВК</code> вместо <code>СИЛ</code>. Выскальзывание из верёвок и кандалов без броска.</td>
+</tr>
+<tr>
+<td><strong>Ремесло [Вид] (Craft [Trade])</strong></td>
+<td>Освобождение</td>
+<td>Обычная работа, изготовление и ремонт по выбранному ремеслу при наличии инструментов, материалов и времени.</td>
+</tr>
+<tr>
+<td><strong>Отбивание снарядов (Deflect Projectiles)</strong></td>
+<td>Подмена</td>
+<td>Уклонение от стрел, болтов и метательного оружия по <code>Ближнему бою</code> вместо <code>ЛВК</code> (нужно подходящее оружие ближнего боя; не против огнестрела).</td>
+</tr>
+<tr>
+<td><strong>Эрудит (Erudite)</strong></td>
+<td>Допуск</td>
+<td>Широкие книжные знания за пределами Знаний Карьеры.</td>
+</tr>
+<tr>
+<td><strong>Верующий (Faithful)</strong></td>
+<td>Допуск</td>
+<td>Глубокое знание веры и обрядов; проведение ритуалов и служб.</td>
+</tr>
+<tr>
+<td><strong>Глотатель огня (Fire-eating)</strong></td>
+<td>Допуск</td>
+<td>Безопасное исполнение огненных трюков в обычных условиях (<code>ЛВК</code>, если мешают).</td>
+</tr>
+<tr>
+<td><strong>Быстроногий (Fleet-footed)</strong></td>
+<td>Освобождение, Вариант</td>
+<td>Без броска в обычных погонях и беге вне боя. В бою, если вам никто не мешает, проходите <strong>2 зоны</strong> вместо 1 и действуете как обычно.</td>
+</tr>
+<tr>
+<td><strong>Азартные игры (Gambling)</strong></td>
+<td>Подмена</td>
+<td>Использовать подходящую характеристику в играх мастерства вместо чистой удачи; замечать шулерство.</td>
+</tr>
+<tr>
+<td><strong>Выносливый (Hardy)</strong></td>
+<td>Освобождение</td>
+<td>Два уровня: игнорируете обычные яды и болезни (включая заражение ран) без броска; бросаете <code>СИЛ</code> против сильных, где остальные поражаются автоматически.</td>
+</tr>
+<tr>
+<td><strong>Травничество (Herbalism)</strong></td>
+<td>Освобождение</td>
+<td>Определять, собирать, заготавливать и готовить травы, распознавать яды и делать противоядия.</td>
+</tr>
+<tr>
+<td><strong>Языки (Languages)</strong></td>
+<td>Допуск</td>
+<td>Знание дополнительных указанных языков.</td>
+</tr>
+<tr>
+<td><strong>Лидерство (Leadership)</strong></td>
+<td>Вариант, Допуск</td>
+<td>Заявка <strong>Сплачивание (Rally)</strong>: каждый союзник, слышащий вас, сбрасывает Ошеломление и выходит из Неистовства без броска. Вне боя: наёмники/союзные НИП выполняют приказы под огнём без проверки; собирать дрогнувших союзников.</td>
+</tr>
+<tr>
+<td><strong>Грамотный (Literate)</strong></td>
+<td>Допуск</td>
+<td>Чтение и письмо на известных языках.</td>
+</tr>
+<tr>
+<td><strong>Медицина (Medical)</strong></td>
+<td>Освобождение, Допуск</td>
+<td>Остановка Сильного кровотечения где угодно без броска (<code>ЛВК</code> подручными средствами); остановка Массивного кровотечения (<code>ЛВК</code> + инструменты); стабилизация внутреннего кровотечения (<code>ЛВК</code>); проведение операций; определение срока заживления и внутренних кровотечений при осмотре; ежедневный уход с припасами сокращает заживление вдвое.</td>
+</tr>
+<tr>
+<td><strong>Угроза (Menace)</strong></td>
+<td>Допуск</td>
+<td>Приём по <code>ВОЛ</code> в бою (только для обладателей): ошеломляет цель; раненые НИП и НИП со Стойкостью 1 выходят из боя. Не действует на чудовищ, если не указано иное; <em>Храбрые</em> игнорируют.</td>
+</tr>
+<tr>
+<td><strong>Охотник на чудовищ (Monster Slaying)</strong></td>
+<td>Допуск</td>
+<td>Применять приёмы (подсечка/сбить с ног, прижать, обезоружить — и <em>Бросок в ноги</em>, если есть) против <strong>Больших и крупнее</strong> чудовищ и вести Командный приём против них.</td>
+</tr>
+<tr>
+<td><strong>Ночное зрение (Night Vision)</strong></td>
+<td>Освобождение</td>
+<td>Сумерки и слабый свет никогда не дают Помеху (в полной темноте всё равно ничего не видно).</td>
+</tr>
+<tr>
+<td><strong>Артист (Performer)</strong></td>
+<td>Освобождение</td>
+<td>Обученная музыка, сказительство или сцена; обычные выступления без проверки.</td>
+</tr>
+<tr>
+<td><strong>Защита (Protect)</strong></td>
+<td>Вариант</td>
+<td>Заявить Помощь (проверкам) и при этом сделать собственную атаку или приём.</td>
+</tr>
+<tr>
+<td><strong>Верховая езда (Ride)</strong></td>
+<td>Освобождение</td>
+<td>Езда и управление обученными скакунами без проверок в обычных условиях.</td>
+</tr>
+<tr>
+<td><strong>Ловкость рук (Sleight of Hand)</strong></td>
+<td>Допуск</td>
+<td><strong>Кража (Lift)</strong> (приём по <code>ЛВК</code> в Сцепке, только для обладателей): незаметно стащить или подбросить небольшой носимый (не в руках) предмет. Вне боя: прятать, ловко подменять, красть мелочи.</td>
+</tr>
+<tr>
+<td><strong>Скрытность (Stealth)</strong></td>
+<td>Освобождение</td>
+<td>Без броска мимо беспечных; против наблюдателей (<code>ЛВК</code> против <code>ВОЛ</code>) обстоятельства никогда не дают Помеху; можно пытаться прокрасться там, где другим невозможно.</td>
+</tr>
+<tr>
+<td><strong>Твёрдая рука (Steady Aim)</strong></td>
+<td>Вариант</td>
+<td>Прицеливание не теряется при движении и получении урона; прицельные выстрелы игнорируют Помеху за +1 зону дальности.</td>
+</tr>
+<tr>
+<td><strong>Знание улиц (Streetwise)</strong></td>
+<td>Освобождение</td>
+<td>Ориентироваться в неформальных и преступных кругах города, собирать слухи, находить нужных людей.</td>
+</tr>
+<tr>
+<td><strong>Калечащий удар (Strike to Injure)</strong></td>
+<td>Вариант</td>
+<td>Когда удар в ближнем бою вызывает Травму, бросайте d12 места и строки вместе и выбирайте, какая за что. Если одиночный удар достигает порога тяжёлого удара <strong>до брони</strong> (<code>3 / 6 / 8 / 11 / 14</code>) и не вызвал бы Травму, 1 единица урона идёт прямо в Раны.</td>
+</tr>
+<tr>
+<td><strong>Оглушающий удар (Strike to Stun)</strong></td>
+<td>Вариант</td>
+<td>Если одиночный удар достигает порога тяжёлого удара <strong>до брони</strong> (<code>3 / 6 / 8 / 11 / 14</code>), цель падает (Сбита с ног); люди проходят проверку <code>ВОЛ</code> или ошеломлены в следующем обмене; <strong>чудовища падают и ошеломлены без проверки сопротивления</strong>.</td>
+</tr>
+<tr>
+<td><strong>Плавание (Swimming)</strong></td>
+<td>Освобождение</td>
+<td>Обычное плавание без проверки.</td>
+</tr>
+<tr>
+<td><strong>Бросок в ноги (Tackle)</strong></td>
+<td>Вариант</td>
+<td>Единая заявка (<code>СИЛ</code> или <code>Ближний бой</code>), позволяющая сблизиться и сбить с ног (забирает маркер Дистанции на Ближней). Не против Больших и крупнее чудовищ.</td>
+</tr>
+<tr>
+<td><strong>Стойкий (Tough)</strong></td>
+<td>Освобождение</td>
+<td>Игнорируете мгновенный боевой эффект Лёгкой Травмы (сама рана записывается).</td>
+</tr>
+</tbody></table></div>
+</article>
+<article class="chapter" data-chapter="companions">
+<h1 id="ru-companions" data-anchor="companions">Спутники и животные (Companions &amp; Animals)</h1>
+<h2 id="ru-companions-1" data-anchor="companions-1">1. Общая модель</h2>
+<p>Животные и спутники ИП действуют на поле боя как <strong>лёгкие НИП</strong>. Они используют стандартные правила боя (та же заявка на обмен, один бросок d12, Боевой дух и Дистанция) без отдельной подсистемы.</p>
+<ul>
+<li><strong>Размер и максимум Ран:</strong> по стандартной шкале размеров (<code>Малый 3</code>, <code>Средний 6</code>, <code>Большой 9</code>).
+</li>
+<li><strong>Стойкость и выживание:</strong> животное <strong>выбывает из боя</strong>, когда Раны достигают <strong>Стойкости (Grit)</strong>. При <strong>Стойкости 1</strong> (1 Рана) животное <strong>убегает или отступает</strong>, а не гибнет сразу — оно погибает, только если Раны достигнут <strong>максимума Ран</strong> (например, 3 для Малого) или его добьют беспомощным. Животные со Стойкостью 3+ получают Травмы как НИП.
+</li>
+<li><strong>Боевой дух:</strong> действует на животных как обычно (обычные животные пугаются и бегут при ранении или угрозе, если не обучены <em>Боевой выучке (War-trained)</em> и не удерживаются через <em>Обращение с животными</em>).
+</li>
+<li><strong>Спутники-люди</strong> (например, оруженосец или наёмник) используют стандартные уровни НИП и направляются через <em>Лидерство (Leadership)</em> и Боевой дух, а не <em>Обращение с животными</em>.
+</li></ul>
+<hr>
+<h2 id="ru-companions-2" data-anchor="companions-2">2. Малые животные в бою</h2>
+<p>Малые животные (например, свирепая мелкая собака Крысолова) сражаются по обычным правилам с одним ограничением по размеру для приёмов:</p>
+<ul>
+<li><strong>Командные приёмы:</strong> Малое животное может присоединиться к <strong>Командному приёму</strong> против <strong>Среднего</strong> противника, с которым оно уже в сцепке, давая <strong>только <code>+1 кость</code></strong> (в пределах лимита +3). Оно <strong>не</strong> пропускает ступень предусловия и <strong>не</strong> добавляет дополнительный эффект.
+</li>
+<li><strong>Одиночные приёмы:</strong> Малое животное может применять приёмы против других <strong>Малых</strong> существ, <strong>не может</strong> в одиночку прижать или скрутить Среднего врага и <strong>не может</strong> применять приёмы против <strong>Больших и крупнее</strong> чудовищ.
+</li>
+<li><strong>Польза в защите:</strong> даже без ближней Помощи, животное в сцепке защищает хозяина, присоединяясь к защитным Командным приёмам (<code>Сбит с ног</code>, <code>Обезоружить</code>, <code>Дистанция</code> на <code>+1 кость</code>), срывая вражеское удержание (любой урон до брони срывает хватку человека), удерживая врага в сцепке (не давая ему уйти бесплатно) и вынуждая выбирать цель.
+</li></ul>
+<hr>
+<h2 id="ru-companions-3" data-anchor="companions-3">3. Команды и дрессировка (<em>Обращение с животными</em>)</h2>
+<ul>
+<li><strong>Базовые команды</strong> (<em>рядом, стоять, ко мне, охранять, фас / атаковать явную цель</em>): любой может отдавать базовые команды приручённому животному. Под огнём или в опасности ИП <strong>без</strong> Черты <em>Обращение с животными (Animal Handling)</em> бросает <code>ВОЛ</code> (при провале животное действует инстинктивно или проверяет Боевой дух). С <em>Обращением с животными</em> обычные и боевые базовые команды броска не требуют.
+</li>
+<li>**Сложные команды (Допуск <em>Обращения с животными</em>):** тактические и нестандартные приказы (присоединиться к конкретному Командному приёму, принести выроненное оружие, обойти с тыла, не лаять в засаде) требуют <em>Обращения с животными</em> <strong>и</strong> соответствующей обученной команды (или проверки <code>ВОЛ</code> при импровизации).
+</li>
+<li><strong>Лимит обученных команд:</strong> животное может знать до <strong><code>ВОЛ</code> обученных команд</strong> (например, собака с <code>ВОЛ 3</code> знает до 3 команд). Примеры: <em>Чуять вредителей, След/Нюх, Принести, Стража/Тревога, Охрана/Фас, Травля/Фас, Выгнать дичь, Молчать, Трюк, Верховая езда, Вьюк/Тяга, Боевая выучка (War-trained)</em>.
+</li>
+<li>**Обучение новой команде (Допуск <em>Обращения с животными</em>):<strong> требует Черты и ежедневных занятий в простое — примерно </strong>1 неделю<strong> для обычной команды или </strong>несколько недель / месяц** для <em>Боевой выучки</em> (дерётся под огнём и не сбегает легко). С Чертой и достаточным временем <strong>бросок не нужен</strong>; бросайте <code>ВОЛ</code> только при спешке, с диким/упрямым зверем или для необычной команды.
+</li></ul>
+<hr>
+<h2 id="ru-companions-4" data-anchor="companions-4">4. Развитие спутников</h2>
+<ol>
+<li><strong>По умолчанию — команды:</strong> животные не растут в характеристиках автоматически как ИП; они развиваются через <strong>обученные команды</strong> в простое (до <code>ВОЛ</code>) или замену на более крепкого зверя (например, боевого пса). Спутники-люди растут сюжетно (например, Сброд → Бандит после пережитых дел).
+</li>
+<li class="optional-item"><strong>Опционально — шаг ИП:</strong> когда Мастер выдаёт шаг развития, ИП может потратить <strong>свой собственный шаг</strong> на спутника:
+<ul>
+<li><code>+1</code> к одной характеристике спутника (<code>Ближний бой</code>, <code>СИЛ</code>, <code>ЛВК</code> или <code>ВОЛ</code>)
+</li>
+<li><code>+1 Стойкость</code> (в пределах видового потолка в таблице ниже)
+</li>
+<li><code>+1</code> подходящая спутнику Черта (см. раздел 6)
+</li>
+<li>Действуют обычные ограничения <strong>без повторов</strong> и <strong>сначала повествование</strong> (см. <a href="#careers">Карьеры и развитие</a>).
+</li></ul>
+</li></ol>
+<hr>
+<h2 id="ru-companions-5" data-anchor="companions-5">5. Справочная таблица спутников и животных</h2>
+<p><em><code>СИЛ (ОЗ)</code> следует стандартным правилам НИП. Цены животных зависят от сеттинга.</em></p>
+<div class="table-wrap"><table><thead><tr>
+<th>Спутник</th>
+<th>Размер (Макс. Ран)</th>
+<th>Ближний</th>
+<th>СИЛ (ОЗ)</th>
+<th>ЛВК</th>
+<th>ВОЛ</th>
+<th>Стойкость (потолок)</th>
+<th>ЗБ</th>
+<th>Атака</th>
+<th>Типичные стартовые команды</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Ручной питомец / фамильяр</strong> <em>(кот, ворон, хорёк, обезьянка)</em></td>
+<td>Малый (3)</td>
+<td>1–2</td>
+<td>1</td>
+<td>5</td>
+<td>2–3</td>
+<td>1 (1)</td>
+<td>0</td>
+<td>Когти/укус (Ближняя, безоруж.)</td>
+<td>1–2 (напр., <em>Трюк</em>, <em>Стража/Тревога</em>)</td>
+</tr>
+<tr>
+<td><strong>Свирепая мелкая собака</strong> <em>(Крысолов)</em></td>
+<td>Малый (3)</td>
+<td>3</td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>1 (2)</td>
+<td>0</td>
+<td>Укус (Ближняя, безоруж.)</td>
+<td>2 (<em>Чуять вредителей</em>, <em>Травля/Фас</em>)</td>
+</tr>
+<tr>
+<td><strong>Охотничья / сторожевая собака</strong></td>
+<td>Малый (3)</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>2 (3)</td>
+<td>0</td>
+<td>Укус (Ближняя, безоруж.)</td>
+<td>2 (<em>След/Нюх</em>, <em>Охрана/Тревога</em>)</td>
+</tr>
+<tr>
+<td><strong>Боевой пёс / мастиф</strong></td>
+<td>Средний (6)</td>
+<td>4</td>
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>3 (4)</td>
+<td>0*</td>
+<td>Укус (Ближняя, безоруж.)</td>
+<td>2 (<em>Боевая выучка</em>, <em>Охрана/Фас</em>)</td>
+</tr>
+<tr>
+<td><strong>Мул / вьючная лошадь</strong></td>
+<td>Большой (9)</td>
+<td>2</td>
+<td>6</td>
+<td>3</td>
+<td>3</td>
+<td>2 (2)</td>
+<td>0</td>
+<td>Лягание (Ближняя, Дроб., безоруж.)</td>
+<td>1 (<em>Вьюк/Тяга</em>; убегает из боя)</td>
+</tr>
+<tr>
+<td><strong>Верховая лошадь</strong></td>
+<td>Большой (9)</td>
+<td>3</td>
+<td>6</td>
+<td>4</td>
+<td>2</td>
+<td>2 (3)</td>
+<td>0</td>
+<td>Лягание (Ближняя, Дроб., безоруж.)</td>
+<td>1 (<em>Верховая езда</em>; пугается под огнём)</td>
+</tr>
+<tr>
+<td><strong>Боевой конь</strong></td>
+<td>Большой (9)</td>
+<td>4</td>
+<td>7</td>
+<td>4</td>
+<td>4</td>
+<td>4 (5)</td>
+<td>0*</td>
+<td>Копыта/наскок (Ближняя, Дроб., безоруж.)</td>
+<td>2 (<em>Боевая выучка</em>, <em>Верховая езда</em>)</td>
+</tr>
+<tr>
+<td><strong>Оруженосец / наёмник</strong> <em>(человек)</em></td>
+<td>Средний (6)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Стандартные уровни НИП: <strong>Сброд</strong> (помощник) или <strong>Бандит</strong> (оруженосец). Управляется через <em>Лидерство</em>/Боевой дух.</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><em>\</em>Боевые псы могут носить кожаную попону (<code>ЗБ 1</code>); боевые кони — конский доспех (<code>ЗБ 1–2</code>).*</p>
+<hr>
+<h2 id="ru-companions-6" data-anchor="companions-6">6. Черты для спутников</h2>
+<p>Все берутся из <a href="#traits">Черт</a> (отдельных «звериных» Черт нет):</p>
+<ul>
+<li><strong>Основные Черты животных (подходят любому зверю):</strong>
+<ul>
+<li><strong>Бдительный (Alert)</strong> — никогда не врасплох в засаде; лай/предупреждение позволяет Уклоняться и союзникам.
+</li>
+<li><strong>Храбрый (Brave)</strong> — игнорирует обычный страх (<em>Угроза</em>, рёв тролля); бросает <code>ВОЛ</code> против сверхъестественного страха.
+</li>
+<li><strong>Быстроногий (Fleet-footed)</strong> — проходит 2 зоны беспрепятственно и действует; без броска в обычных погонях.
+</li>
+<li><strong>Выносливый (Hardy)</strong> — игнорирует обычные яды/болезни/заражение ран; бросает <code>СИЛ</code> против сильных.
+</li>
+<li><strong>Ночное зрение (Night Vision)</strong> — сумерки никогда не дают Помеху.
+</li>
+<li><strong>Скрытность (Stealth)</strong> — без броска против беспечных; нет Помехи от среды против наблюдателей.
+</li>
+<li><strong>Плавание (Swimming)</strong> — обычное плавание без проверки.
+</li>
+<li><strong>Стойкий (Tough)</strong> — игнорирует мгновенный боевой эффект Лёгкой Травмы <em>(актуально для Стойкости 3+)</em>.
+</li></ul>
+</li>
+<li><strong>Ситуативные / по виду животного:</strong>
+<ul>
+<li><strong>Акробатика (Acrobatics)</strong> — лазанье, прыжки, равновесие без броска <em>(коты, обезьяны, хорьки)</em>.
+</li>
+<li><strong>Боевое неистовство (Battle Frenzy)</strong> — яростный зверь <em>(терьер, боевой пёс, кабан)</em>; хозяин с <em>Обращением с животными</em> успокаивает его как <em>Сплачивание</em> (<em>Лидерства</em>).
+</li>
+<li><strong>Угроза (Menace)</strong> — устрашающий рык/дыбы <em>(Средние+ грозные звери: боевой пёс, боевой конь)</em>.
+</li>
+<li><strong>Бросок в ноги (Tackle)</strong> — сблизиться и сбить с ног одной заявкой <em>(Средний+ боевой пёс; не Малые собаки)</em>.
+</li>
+<li><strong>Ловкость рук (Sleight of Hand)</strong> — <em>Кража</em> / стащить мелкий носимый предмет <em>(обученная обезьянка или ворон)</em>.
+</li></ul>
+</li></ul>
+<p><em>(Спутники-люди могут брать любую обычную Черту ИП, подходящую по повествованию.)</em></p>
+</article>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  const htmlEl = document.documentElement;
+  const btnEn = document.getElementById("btnEn");
+  const btnRu = document.getElementById("btnRu");
+  const sidebar = document.getElementById("sidebar");
+  const menuBtn = document.getElementById("menuBtn");
+  const themeBtn = document.getElementById("themeBtn");
+  const searchInput = document.getElementById("search");
+  const searchClear = document.getElementById("searchClear");
+  const searchStatus = document.getElementById("searchStatus");
+
+  function setLang(lang, preserveScroll) {
+    const prevAnchor = preserveScroll ? currentVisibleAnchor() : null;
+    htmlEl.setAttribute("data-lang", lang);
+    htmlEl.setAttribute("lang", lang);
+    btnEn.classList.toggle("active", lang === "en");
+    btnRu.classList.toggle("active", lang === "ru");
+    localStorage.setItem("d12_rules_lang", lang);
+    if (searchInput.value.trim()) applySearch();
+    if (prevAnchor) {
+      const target = document.getElementById(lang + "-" + prevAnchor);
+      if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+    }
+  }
+
+  function currentVisibleAnchor() {
+    const lang = htmlEl.getAttribute("data-lang") || "en";
+    const pane = document.getElementById(lang === "en" ? "paneEn" : "paneRu");
+    const headings = pane.querySelectorAll("h1[data-anchor], h2[data-anchor]");
+    let best = null;
+    for (const h of headings) {
+      if (h.getBoundingClientRect().top <= 110) best = h.getAttribute("data-anchor");
+    }
+    return best;
+  }
+
+  // Initial language: ?lang=ru overrides saved preference
+  const params = new URLSearchParams(window.location.search);
+  const initialLang = params.get("lang") === "ru"
+    ? "ru"
+    : params.get("lang") === "en"
+      ? "en"
+      : (localStorage.getItem("d12_rules_lang") || "en");
+  setLang(initialLang, false);
+
+  btnEn.addEventListener("click", () => setLang("en", true));
+  btnRu.addEventListener("click", () => setLang("ru", true));
+
+  // Theme toggle
+  const savedTheme = localStorage.getItem("d12_rules_theme");
+  if (savedTheme) htmlEl.setAttribute("data-theme", savedTheme);
+  themeBtn.addEventListener("click", () => {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    htmlEl.setAttribute("data-theme", next);
+    localStorage.setItem("d12_rules_theme", next);
+  });
+
+  // Mobile sidebar drawer
+  menuBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+  sidebar.addEventListener("click", (e) => {
+    if (e.target.tagName === "A") sidebar.classList.remove("open");
+  });
+
+  // Rewrite bare #slug links inside panes to active-language ids
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href^='#']");
+    if (!a) return;
+    const raw = a.getAttribute("href").slice(1);
+    if (raw.startsWith("en-") || raw.startsWith("ru-")) return;
+    const lang = htmlEl.getAttribute("data-lang") || "en";
+    const target = document.getElementById(lang + "-" + raw);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  // Live search across paragraphs, list items, table rows, headings
+  function applySearch() {
+    const q = searchInput.value.trim().toLowerCase();
+    searchClear.style.display = q ? "block" : "none";
+    const lang = htmlEl.getAttribute("data-lang") || "en";
+    const pane = document.getElementById(lang === "en" ? "paneEn" : "paneRu");
+    const chapters = pane.querySelectorAll("article.chapter");
+
+    if (!q) {
+      pane.querySelectorAll(".search-hidden").forEach((el) => el.classList.remove("search-hidden"));
+      searchStatus.style.display = "none";
+      return;
+    }
+
+    let matches = 0;
+    chapters.forEach((ch) => {
+      let chMatches = 0;
+      const blocks = ch.querySelectorAll("p, li, tbody tr");
+      blocks.forEach((b) => {
+        const hit = b.textContent.toLowerCase().includes(q);
+        b.classList.toggle("search-hidden", !hit);
+        if (hit) { chMatches++; matches++; }
+      });
+      // Also check headings
+      ch.querySelectorAll("h1, h2, h3").forEach((h) => {
+        if (h.textContent.toLowerCase().includes(q)) chMatches++;
+      });
+      ch.classList.toggle("search-hidden", chMatches === 0);
+    });
+
+    searchStatus.style.display = "block";
+    searchStatus.textContent = lang === "ru"
+      ? `Найдено совпадений: ${matches}`
+      : `Matching entries: ${matches}`;
+  }
+
+  searchInput.addEventListener("input", applySearch);
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    applySearch();
+    searchInput.focus();
+  });
+})();
+</script>
+</body>
+</html>
